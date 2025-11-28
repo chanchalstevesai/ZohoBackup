@@ -1,0 +1,29 @@
+.slide-in-left,
+.slide-in-right,
+.slide-in-top {
+  opacity: 0;
+  transition: transform 0.7s ease-out, opacity 0.7s ease-out;
+}
+
+.slide-in-left {
+  transform: translateX(-100%);
+}
+
+.slide-in-right {
+  transform: translateX(100%);
+}
+
+.slide-in-top {
+  transform: translateY(-100%);
+}
+
+.slide-in-left.visible,
+.slide-in-right.visible,
+.slide-in-top.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.slide-in-top.visible {
+  transform: translateY(0);
+}

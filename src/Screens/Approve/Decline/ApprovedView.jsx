@@ -1,0 +1,599 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigationType } from "react-router-dom";
+import Loader from "../../../Component/Loader";
+import { GetuserDetail } from "../../../Networking/APIs/UserGetDetails";
+import PassportUploadForm from "../../../PassportForm";
+import { Button, Modal } from "react-bootstrap";
+import CallAction from "../../UserDetail/CallAction";
+import { deletebadge } from "../../../Networking/APIs/deletebadge";
+import { toast } from "react-toastify";
+import { useParams } from "react-router-dom";
+
+export const ApprovedView = () => {
+  const { id } = useParams();
+  console.log(id, "id");
+
+  const dispatch = useDispatch();
+  const { userData } = useSelector((state) => state.userListSlice);
+
+  const [showBadgeModal, setShowBadgeModal] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [show, setShow] = useState(false);
+
+  const handleClose = () => setShow(false);
+  const handleShow = () => setShow(true);
+
+  const downloadBadge = () => {
+    if (!userData?.guard_badge) return;
+
+    const link = document.createElement("a");
+    link.href = userData.guard_badge;
+    link.download = userData.first_name + ".png";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const deleteBadge = async (id) => {
+    try {
+      setLoading(true);
+      const res = await dispatch(deletebadge(id)).unwrap();
+      toast.success("Badge deleted successfully!");
+
+      if (res) {
+        await fetchData();
+      }
+    } catch (error) {
+      console.error("Error deleting badge:", error);
+      toast.error("Failed to delete badge.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      await dispatch(GetuserDetail({ id }));
+    } catch (error) {
+      console.error("Error fetching user details:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleBadgeCreated = () => {
+    fetchData();
+    setShowBadgeModal(false);
+  };
+
+  const navType = useNavigationType();
+
+  useEffect(() => {
+    if (navType === "POP") {
+      console.log("Navigated back");
+    }
+  }, [navType]);
+
+  useEffect(() => {
+    fetchData();
+  }, [dispatch, id]);
+
+  const handleFilePreview = (user) => {
+    const { resume, file_type, file_name } = user;
+    if (!resume || !file_type || !file_name) {
+      alert("File data not available.");
+      return;
+    }
+
+    const mimeToExtMap = {
+      "application/pdf": "pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+        "docx",
+      "application/msword": "doc",
+      "image/png": "png",
+      "image/jpeg": "jpg",
+      "text/html": "html",
+    };
+
+    const extension = mimeToExtMap[file_type.toLowerCase()] || "bin";
+
+    let cleanFileName = file_name;
+    if (file_name.includes(".")) {
+      cleanFileName = file_name.split(".")[0];
+    }
+
+    const byteCharacters = atob(resume);
+    const byteNumbers = Array.from(byteCharacters).map((c) => c.charCodeAt(0));
+    const byteArray = new Uint8Array(byteNumbers);
+
+    const blob = new Blob([byteArray], { type: file_type });
+    const blobUrl = URL.createObjectURL(blob);
+
+    if (
+      ["application/pdf", "image/png", "image/jpeg", "text/html"].includes(
+        file_type
+      )
+    ) {
+      window.open(blobUrl, "_blank");
+    } else {
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = `${cleanFileName}.${extension}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+  };
+
+  const badgeId = userData?.guard_badge;
+
+  if (loading) {
+    return (
+      <div
+        className="d-flex align-items-center justify-content-center"
+        style={{ height: "300px" }}
+      >
+        <Loader />
+      </div>
+    );
+  }
+
+  const handleCRM = (id) => {
+    const idStr = String(id);
+    console.log(idStr, "id");
+
+    const url = `https://crm.zoho.com/crm/org677245190/tab/Vendors/${idStr}`;
+    window.open(url, "_blank");
+  };
+
+  return (
+    <div>
+      {userData ? (
+        <div
+          className="container-fluid"
+          style={{
+            background: "linear-gradient(135deg, #fff8dc, #fceabb)",
+            minHeight: "100vh",
+            padding: "20px",
+          }}
+        >
+          <div className="row justify-content-center">
+            <div
+              className="col-12 col-lg-8 mb-4"
+              style={{ borderRadius: "12px" }}
+            >
+              <div
+                className="shadow-sm"
+                style={{
+                  borderRadius: "12px",
+                  background: "#fffef9",
+                  overflow: "hidden",
+                }}
+              >
+                <div
+                  className="card-header d-flex flex-wrap justify-content-between align-items-center"
+                  style={{
+                    backgroundColor: "#d4a52e",
+                    fontSize: "20px",
+                    padding: "15px",
+                  }}
+                >
+                  <div className="d-flex align-items-center mt-2 mt-md-0">
+                    <span className="text-success fw-bold">APPROVED</span>
+                    <img
+                      src="https://cdn-icons-png.flaticon.com/512/845/845646.png"
+                      alt="Approved"
+                      style={{
+                        width: "30px",
+                        height: "30px",
+                        marginLeft: "8px",
+                      }}
+                    />
+                  </div>
+
+                  <div className="text-black fw-bold mb-2 mb-md-0">
+                    GUARD DETAILS
+                  </div>
+
+                  <div className="d-flex flex-wrap align-items-center gap-2">
+                    {userData?.vendor_id !== "None" && (
+                      <button
+                        className="btn btn-sm btn-dark me-3"
+                        onClick={() => handleCRM(userData?.vendor_id)}
+                      >
+                        <i className="bi bi-journal-text me-2"></i>
+                        Open in CRM
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {!badgeId && (
+                <div className="card-body text-muted small">
+                  This guard don't have a <strong>Badge ID</strong> yet. Click
+                  the <strong>Create Badge ID</strong> button to generate one.
+                </div>
+              )}
+
+              <div
+                className="p-4"
+                style={{ borderRadius: "12px", background: "#fffef9" }}
+              >
+                <div className="card mb-3 shadow-sm border-0">
+                  <div className="card-header bg-warning-subtle fw-bold">
+                    <i className="bi bi-person-fill me-2"></i>Personal Details
+                  </div>
+                  <div className="card-body row g-3">
+                    <div className="col-md-4">
+                      <strong>First Name:</strong> {userData.first_name}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Last Name:</strong> {userData.last_name}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Full Name:</strong> {userData.full_name}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Gender:</strong> {userData.gender}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Ethnicity:</strong> {userData.ethnicity}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Veteran Status:</strong> {userData.veteran_status}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Disability Status:</strong>{" "}
+                      {userData.disability_status}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Background:</strong> {userData.background}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>License:</strong> {userData.license}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="card mb-3 shadow-sm border-0">
+                  <div className="card-header bg-info-subtle fw-bold">
+                    <i className="bi bi-envelope-fill me-2"></i>Contact Info
+                  </div>
+                  <div className="card-body row g-3">
+                    <div className="col-md-4">
+                      <strong>Email:</strong> {userData.email}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Cell Phone:</strong> {userData.cell_phone}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="card mb-3 shadow-sm border-0">
+                  <div className="card-header bg-primary-subtle text-primary fw-bold">
+                    <i className="bi bi-geo-alt-fill me-2"></i>Address
+                  </div>
+                  <div className="card-body row g-3">
+                    <div className="col-md-4">
+                      <strong>City:</strong> {userData.city}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>State:</strong> {userData.state}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Country:</strong> {userData.country}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Street Address:</strong> {userData.street_address}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Zip Code:</strong> {userData.zip_code}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="card mb-3 shadow-sm border-0">
+                  <div className="card-header bg-success-subtle text-success fw-bold">
+                    <i className="bi bi-sliders2-vertical me-2"></i>Preferences
+                  </div>
+                  <div className="card-body row g-3">
+                    <div className="col-md-4">
+                      <strong>On Call:</strong>{" "}
+                      <span
+                        className={`badge ${
+                          userData.on_call ? "bg-success" : "bg-secondary"
+                        }`}
+                      >
+                        {userData.on_call}
+                      </span>
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Job Alerts:</strong>{" "}
+                      <span
+                        className={`badge ${
+                          userData.job_alerts ? "bg-success" : "bg-secondary"
+                        }`}
+                      >
+                        {userData.job_alerts}
+                      </span>
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Smartphone:</strong> {userData.smartphone}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Transport:</strong> {userData.transport}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Referral:</strong> {userData.referral}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Privacy Consent:</strong>{" "}
+                      <span
+                        className={`badge ${
+                          userData.privacy_consent ? "bg-success" : "bg-danger"
+                        }`}
+                      >
+                        {userData.privacy_consent ? "Yes" : "No"}
+                      </span>
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Armed:</strong> {userData.armed}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>UnArmed:</strong> {userData.unarmed}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>License Number:</strong> {userData.license_number}
+                    </div>
+                    <div className="col-md-4">
+                      <strong>Expiration Date:</strong>{" "}
+                      {userData?.expiration_date
+                        ? (() => {
+                            const date = new Date(userData.expiration_date);
+                            const month = String(date.getMonth() + 1).padStart(
+                              2,
+                              "0"
+                            );
+                            const day = String(date.getDate()).padStart(2, "0");
+                            const year = String(date.getFullYear()).slice(-2);
+                            return `${month}/${day}/${year}`;
+                          })()
+                        : "N/A"}
+                    </div>
+
+                    <div className="col-md-4">
+                      <strong>Speaking English:</strong>{" "}
+                      {userData.english_language}
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  className="card shadow-sm mb-3 border-0"
+                  style={{ margin: "0 auto" }}
+                >
+                  <div className="card-header bg-light fw-bold d-flex justify-content-between align-items-center">
+                    <span>
+                      <i className="bi bi-award me-2"></i> FAST GUARD BADGE ID
+                    </span>
+                    {!userData?.guard_badge && (
+                      <button
+                        className="btn btn-sm btn-dark me-3"
+                        onClick={() => setShowBadgeModal(true)}
+                      >
+                        <i className="bi bi-journal-text me-2"></i>
+                        Create Badge ID
+                      </button>
+                    )}
+                  </div>
+                  <div className="card-body text-center">
+                    <>
+                      {userData?.guard_badge ? (
+                        <div className="col-lg-3 col-md-4 col-sm-6 col-12 mb-4 d-flex justify-content-center">
+                          <div
+                            className="card shadow-sm text-center border-0 w-100"
+                            style={{
+                              borderRadius: "12px",
+                              overflow: "hidden",
+                              maxWidth: "320px",
+                              background:
+                                "linear-gradient(135deg, #ffffff, #f8f9fa)",
+                              display: "flex",
+                              flexDirection: "column",
+                              justifyContent: "space-between",
+                            }}
+                          >
+                            <div
+                              className="p-3"
+                              style={{
+                                backgroundColor: "#f0f0f0",
+                                cursor: "pointer",
+                              }}
+                              onClick={handleShow}
+                            >
+                              <img
+                                src={userData.guard_badge}
+                                alt="Badge ID"
+                                className="img-fluid rounded shadow-sm"
+                                style={{
+                                  borderRadius: "8px",
+                                  width: "100%",
+                                  height: "auto",
+                                  maxHeight: "240px",
+                                  objectFit: "cover",
+                                  transition: "transform 0.3s ease",
+                                }}
+                                onMouseOver={(e) =>
+                                  (e.currentTarget.style.transform =
+                                    "scale(1.05)")
+                                }
+                                onMouseOut={(e) =>
+                                  (e.currentTarget.style.transform = "scale(1)")
+                                }
+                              />
+                            </div>
+
+                            <div className="pb-3">
+                              <button
+                                className="btn btn-outline-danger fw-semibold"
+                                onClick={() => deleteBadge(userData.id)}
+                                style={{
+                                  borderRadius: "8px",
+                                  width: "85%",
+                                  transition: "all 0.3s ease",
+                                }}
+                                onMouseOver={(e) => {
+                                  e.currentTarget.style.backgroundColor =
+                                    "#dc3545";
+                                  e.currentTarget.style.color = "#fff";
+                                }}
+                                onMouseOut={(e) => {
+                                  e.currentTarget.style.backgroundColor =
+                                    "transparent";
+                                  e.currentTarget.style.color = "#dc3545";
+                                }}
+                              >
+                                <i className="bi bi-trash me-2"></i> Delete
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-muted mb-0">
+                          Badge ID not available
+                        </p>
+                      )}
+
+                      <Modal show={show} onHide={handleClose} centered>
+                        <Modal.Header closeButton>
+                          <Modal.Title>Badge ID</Modal.Title>
+                        </Modal.Header>
+                        <Modal.Body className="d-flex justify-content-center">
+                          {userData?.guard_badge ? (
+                            <img
+                              src={userData.guard_badge}
+                              alt="Badge ID"
+                              className="img-fluid rounded border"
+                              style={{ maxHeight: "250px" }}
+                            />
+                          ) : (
+                            <p className="text-muted mb-0">
+                              Badge ID not available
+                            </p>
+                          )}
+                        </Modal.Body>
+                        <Modal.Footer className="d-flex justify-content-center">
+                          {userData?.guard_badge && (
+                            <>
+                              <Button variant="success" onClick={downloadBadge}>
+                                Download
+                              </Button>
+                              <Button
+                                variant="danger"
+                                onClick={() => deleteBadge(userData.id)}
+                              >
+                                Delete
+                              </Button>
+                            </>
+                          )}
+                        </Modal.Footer>
+                      </Modal>
+                    </>
+                  </div>
+                </div>
+
+                <div className="card mb-3 shadow-sm border-0">
+                  <div className="card-header bg-secondary-subtle fw-bold">
+                    <i className="bi bi-file-earmark-text-fill me-2"></i>Resume
+                    Document
+                  </div>
+                  <div className="card-body">
+                    <div className="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
+                      <div>
+                        <i className="bi bi-file-earmark-text me-2"></i>
+                        {userData.file_name}
+                      </div>
+                      <button
+                        className="btn btn-outline-primary btn-sm"
+                        onClick={() => handleFilePreview(userData)}
+                      >
+                        <i className="bi bi-eye me-1"></i>Preview
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  className="card-footer text-center text-muted mt-4"
+                  style={{ fontSize: "14px" }}
+                >
+                  <div>
+                    <strong>Approved by</strong> : {userData.status_change_by}
+                  </div>
+                  <i className="bi bi-clock-history me-1"></i>
+                  <strong>Form submit on</strong>:{" "}
+                  {userData.guard_form_submit_on &&
+                  !isNaN(new Date(userData.guard_form_submit_on).getTime())
+                    ? new Date(
+                        userData.guard_form_submit_on
+                      ).toLocaleDateString("US")
+                    : "-"}
+                </div>
+                {showBadgeModal && (
+                  <>
+                    <div
+                      className="modal fade show d-block"
+                      tabIndex="-1"
+                      role="dialog"
+                      style={{ background: "rgba(0,0,0,0.5)" }}
+                    >
+                      <div
+                        className="modal-dialog modal-lg modal-dialog-centered"
+                        role="document"
+                      >
+                        <div className="modal-content">
+                          <div className="modal-header">
+                            <h5 className="modal-title">
+                              Upload FAST GUARD BADGE ID
+                            </h5>
+                            <button
+                              type="button"
+                              className="btn-close"
+                              onClick={() => setShowBadgeModal(false)}
+                            ></button>
+                          </div>
+                          <div className="modal-body">
+                            <PassportUploadForm
+                              email={userData?.email || ""}
+                              setShowBadgeModal={setShowBadgeModal}
+                              onBadgeCreated={handleBadgeCreated}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+            {userData.call_actions !== null && (
+              <div className="col-12 col-lg-4">
+                <CallAction userId={userData?.id} isAction={false} />
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div
+          className="d-flex align-items-center justify-content-center"
+          style={{ height: "300px" }}
+        >
+          <Loader />
+        </div>
+      )}
+    </div>
+  );
+};

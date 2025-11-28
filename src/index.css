@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.nav-hover-link {
+  position: relative;
+  color: rgb(212, 165, 46);
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease-in-out;
+}
+
+.nav-hover-link::after {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 2px;
+  left: 0;
+  bottom: -2px;
+  background-color: rgb(212, 165, 46);
+
+  transition: width 0.3s ease-in-out;
+}
+
+.nav-hover-link:hover::after {
+  width: 100%;
+}
+
+.nav-hover-link:hover {
+  color: rgb(212, 165, 46);
+  transform: scale(1.05);
+}
+
+.nav-hover-link.active {
+  color: rgb(212, 165, 46);
+}
+
+.nav-hover-link.active::after {
+  width: 100%;
+}
+
+.nav-hover-link.text-danger:hover {
+  color: #dc3545;
+  transform: scale(1.05);
+}
+
+.nav-hover-link i {
+  transition: transform 0.2s ease-in-out;
+}
+
+.nav-hover-link:hover i {
+  transform: translateX(4px);
+}
+
+.nav-item:hover {
+  text-decoration: underline;
+  color: #0d6efd !important;
+}
+
+.modal.show {
+  backdrop-filter: brightness(0.5);
+}
+
+.approved_card .card-text,
+.approved_card .card-subtitle {
+  word-break: break-word;
+}
+
+.auto-width-table {
+  table-layout: auto !important;
+  width: auto !important;
+}
