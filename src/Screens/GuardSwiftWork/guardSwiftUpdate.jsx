@@ -193,6 +193,18 @@ export const UpdateGuardShiftWork = () => {
 
       const changedFields = getChangedFields(original, formData);
 
+      // Enforce payment date requirement when marked as paid
+      if (formData.payment_status === "paid") {
+        if (!formData.payment_paid_date) {
+          toast.error("Please select a payment paid date.");
+          setLoading(false);
+          return;
+        }
+      } else {
+        // Explicitly clear paid date when status is not paid
+        changedFields.payment_paid_date = null;
+      }
+
       // Add ID always (needed for backend)
       changedFields.id = guardData.id;
 
