@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
-import "./QuotationForm.css";
+import { useState, useEffect, useRef } from "react";
+import "./BasicForm.css";
 import { BaseURl } from "./Networking/APIs/NWconfig";
 import { securityTypes } from "./Datas";
 import { Country, State, City } from "country-state-city";
 import { StateList } from "./Datas";
+import logo from "../Images/logo.png";
 
 function App() {
   const [showForm, setShowForm] = useState(false);
@@ -50,7 +51,6 @@ function App() {
   };
   const [formData, setFormData] = useState(initialFormData);
   const [dailySchedules, setDailySchedules] = useState([]);
-
   const formatHours = (hours) => {
     if (!hours || hours === "") return "";
     const num = parseFloat(hours);
@@ -625,12 +625,7 @@ function App() {
     return true;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    const isValid = validateForm();
-    if (!isValid) return;
-
+  const performSubmit = async () => {
     let totalHours = 0;
     let totalDays = 0;
 
@@ -705,7 +700,6 @@ function App() {
             Start_time: startTime,
             End_date: endDate,
             End_time: endTime,
-
             total_days: totalDays,
           },
         ],
@@ -747,6 +741,41 @@ function App() {
               end_time: day.end_time,
               hours_per_day: formatHours(day.hours_per_day) || "0.00",
             })),
+          },
+        ],
+      };
+    } else {
+      payload = {
+        data: [
+          {
+            Billing_State1: formData.State,
+            City: formData.City,
+            Company: formData.Company_Name,
+            Country: formData.Country,
+            Currency: "USD",
+            Description: formData.Job_Description,
+            Email: formData.Email,
+            First_Name: formData.First_Name,
+            Last_Name: formData.Last_Name,
+            Location_Business_Name: formData.Location_Business_Name,
+            Mobile: finalMobile,
+            Number_of_Guards: String(formData.No_of_Guards),
+            Service_City: formData.Service_City,
+            Service_Loc_Business_Name: formData.Service_Loc_Business,
+            Service_State2: formData.Service_State,
+            Service_Street_1: formData.Service_Street,
+            Service_Zip_Code: formData.Service_Zip_Code,
+            Services_Needed_New: [formData.Security_Type],
+            Street: formData.Street,
+            Zip_Code: formData.Zip_Code,
+            "is_24/7": false,
+            is_per_day: false,
+            Start_date: formData.Start_Date,
+            Start_time: formData.Start_Time,
+            End_date: formData.End_Date,
+            End_time: formData.End_Time,
+            total_days: totalDays,
+            total_hours: parseFloat(totalHours),
           },
         ],
       };
@@ -800,6 +829,15 @@ function App() {
         "Network error. Please check your internet connection and try again."
       );
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const isValid = validateForm();
+    if (!isValid) return;
+
+    await performSubmit();
   };
 
   const formatTotalHours = (decimalHours) => {
@@ -879,6 +917,7 @@ function App() {
     }
   };
 
+
   return (
     <>
       {loading && (
@@ -886,675 +925,788 @@ function App() {
           <div className="loader"></div>
         </div>
       )}
-      <div className="modal-overlay">
-        <div className="modal-content">
-          <form className="quotation-form" onSubmit={handleSubmit}>
-            <h2>QUOTATION FORM</h2>
-
-            <div className="form-content">
-              <div className="form-field">
-                <label>Company Name</label>
-                <input
-                  type="text"
-                  name="Company_Name"
-                  value={formData.Company_Name}
-                  onChange={handleInputChange}
-                  required
-                />
-              </div>
-
-              <div className="form-row">
-                <div className="form-field">
-                  <label>First Name</label>
-                  <input
-                    type="text"
-                    name="First_Name"
-                    value={formData.First_Name}
-                    onChange={handleInputChange}
-                    required
+      <div className="bg-light min-vh-100 py-4">
+        <div className="container">
+          <div className="row justify-content-center">
+            <div className="col-12 col-xl-11 col-xxl-10">
+              <form
+                className="bg-white rounded-4 shadow p-4 p-md-5 basic-quote-form"
+                style={{ maxWidth: "1200px", margin: "0 auto" }}
+                onSubmit={handleSubmit}
+              >
+                <header className="text-center mb-3">
+                  <img
+                    src={logo}
+                    alt="Fast Guard Service"
+                    className="img-fluid"
+                    style={{ maxWidth: "210px", marginTop: "-6px" }}
                   />
-                </div>
+                  <p className="text-uppercase fw-bold mt-2 mb-0 px-4 py-2 rounded-pill text-success fs-3 d-inline-block position-relative" style={{ top: "-8px", fontFamily: "'normal', 'serif', sans-serif" }}>
 
-                <div className="form-field">
-                  <label>Last Name</label>
-                  <input
-                    type="text"
-                    name="Last_Name"
-                    value={formData.Last_Name}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-              </div>
 
-              <div className="form-row">
-                <div className="form-field">
-                  <label>Best Number To Contact You?</label>
-                  <input
-                    type="tel"
-                    name="Mobile"
-                    value={formData.Mobile}
-                    onChange={(e) => {
-                      let value = e.target.value.replace(/\D/g, "");
-                      if (value.startsWith("1")) value = value.slice(1);
-                      if (value.length > 10) value = value.slice(0, 10);
+                    INSTANT QUOTE
+                  </p>
+                </header>
 
-                      let formatted = "";
-                      if (value.length > 6) {
-                        formatted = `${value.slice(0, 3)}-${value.slice(
-                          3,
-                          6
-                        )}-${value.slice(6)}`;
-                      } else if (value.length > 3) {
-                        formatted = `${value.slice(0, 3)}-${value.slice(3)}`;
-                      } else {
-                        formatted = value;
-                      }
+                <div className="card border border-danger-subtle shadow-sm p-4 mb-4">
+                  <div className="row g-4">
+                    <div className="col-12">
+                      <label className="form-label fw-semibold">
+                        Company Name<span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="Company_Name"
+                        value={formData.Company_Name}
+                        onChange={handleInputChange}
+                        className="form-control"
+                        required
+                      />
+                    </div>
 
-                      setFormData((prev) => ({
-                        ...prev,
-                        Mobile: `+1-${formatted}`,
-                      }));
-                    }}
-                    placeholder="+1-XXX-XXX-XXXX"
-                    required
-                  />
-                </div>
+                    <div className="col-md-6">
+                      <label className="form-label fw-semibold">
+                        First Name<span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="First_Name"
+                        value={formData.First_Name}
+                        onChange={handleInputChange}
+                        className="form-control"
+                        required
+                      />
+                    </div>
 
-                <div className="form-field">
-                  <label>Email</label>
-                  <input
-                    type="email"
-                    name="Email"
-                    value={formData.Email}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-              </div>
+                    <div className="col-md-6">
+                      <label className="form-label fw-semibold">
+                        Last Name<span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="Last_Name"
+                        value={formData.Last_Name}
+                        onChange={handleInputChange}
+                        className="form-control"
+                        required
+                      />
+                    </div>
 
-              <div className="form-row">
-                <div className="form-field">
-                  <label>Type Of Security Needed?</label>
-                  <select
-                    name="Security_Type"
-                    value={formData.Security_Type}
-                    onChange={handleInputChange}
-                    required
-                  >
-                    {securityTypes.map((option, index) => (
-                      <option
-                        key={index}
-                        value={option.value}
-                        disabled={option.value === ""}
+                    <div className="col-md-6">
+                      <label className="form-label fw-semibold">
+                        Best Number To Contact You?
+                        <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="tel"
+                        name="Mobile"
+                        value={formData.Mobile}
+                        className="form-control"
+                        onChange={(e) => {
+                          let value = e.target.value.replace(/\D/g, "");
+                          if (value.startsWith("1")) value = value.slice(1);
+                          if (value.length > 10) value = value.slice(0, 10);
+
+                          let formatted = "";
+                          if (value.length > 6) {
+                            formatted = `${value.slice(0, 3)}-${value.slice(
+                              3,
+                              6
+                            )}-${value.slice(6)}`;
+                          } else if (value.length > 3) {
+                            formatted = `${value.slice(0, 3)}-${value.slice(3)}`;
+                          } else {
+                            formatted = value;
+                          }
+
+                          setFormData((prev) => ({
+                            ...prev,
+                            Mobile: `+1-${formatted}`,
+                          }));
+                        }}
+                        placeholder="+1-XXX-XXX-XXXX"
+                        required
+                      />
+                    </div>
+
+                    <div className="col-md-6">
+                      <label className="form-label fw-semibold">
+                        Email<span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="email"
+                        name="Email"
+                        value={formData.Email}
+                        onChange={handleInputChange}
+                        className="form-control"
+                        required
+                      />
+                    </div>
+
+                    <div className="col-md-6">
+                      <label className="form-label fw-semibold">
+                        Type Of Security Needed?
+                        <span className="text-danger">*</span>
+                      </label>
+                      <select
+                        name="Security_Type"
+                        value={formData.Security_Type}
+                        onChange={handleInputChange}
+                        className="form-select"
+                        required
                       >
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
+                        {securityTypes.map((option, index) => (
+                          <option
+                            key={index}
+                            value={option.value}
+                            disabled={option.value === ""}
+                          >
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="col-md-6">
+                      <label className="form-label fw-semibold">
+                        How many Guards do you want?
+                        <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        name="No_of_Guards"
+                        value={formData.No_of_Guards}
+                        className="form-control"
+                        onChange={(e) => {
+                          const value = e.target.value;
+
+                          if (/^\d*$/.test(value)) {
+                            setFormData((prev) => ({
+                              ...prev,
+                              No_of_Guards: value,
+                            }));
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (["e", "E", "+", "-", "."].includes(e.key)) {
+                            e.preventDefault();
+                          }
+                        }}
+                        required
+                        min="1"
+                      />
+                    </div>
+
+                    <div className="col-12">
+                      <label className="form-label fw-semibold">
+                        What Is The Job Description That You Would Like The Guard
+                        To Perform?
+                        <span className="text-danger">*</span>
+                      </label>
+                      <textarea
+                        name="Job_Description"
+                        value={formData.Job_Description}
+                        onChange={handleInputChange}
+                        className="form-control"
+                        rows="4"
+                        required
+                      />
+                    </div>
+                  </div>
                 </div>
 
-                <div className="form-field">
-                  <label>How many Guards you want?</label>
-                  <input
-                    type="number"
-                    name="No_of_Guards"
-                    value={formData.No_of_Guards}
-                    onChange={(e) => {
-                      const value = e.target.value;
-
-                      if (/^\d*$/.test(value)) {
-                        setFormData((prev) => ({
-                          ...prev,
-                          No_of_Guards: value,
-                        }));
-                      }
-                    }}
-                    onKeyDown={(e) => {
-                      if (["e", "E", "+", "-", "."].includes(e.key)) {
-                        e.preventDefault();
-                      }
-                    }}
-                    required
-                    min="1"
-                  />
-                </div>
-              </div>
-
-              <div className="form-field">
-                <label>
-                  What Is The Job Description That You Would Like The Guard To
-                  Perform?
-                </label>
-                <textarea
-                  name="Job_Description"
-                  value={formData.Job_Description}
-                  onChange={handleInputChange}
-                  required
-                  rows="4"
-                />
-              </div>
-
-              <div className="form-field">
-                <label>Guard Needed for ?</label>
-                <div className="form-row">
-                  <div className="form-field">
-                    <label>
-                      <input
-                        type="radio"
-                        name="availability"
-                        checked={formData["is_24/7"]}
-                        onChange={() =>
-                          setFormData({
-                            ...formData,
-                            "is_24/7": true,
-                            is_per_day: false,
-                          })
-                        }
-                      />
-                      <span className="form-field-redio">24/7</span>
-                    </label>
-                  </div>
-                  <div className="form-field">
-                    <label>
-                      <input
-                        type="radio"
-                        name="availability"
-                        checked={formData["is_per_day"]}
-                        onChange={() =>
-                          setFormData({
-                            ...formData,
-                            "is_24/7": false,
-                            is_per_day: true,
-                          })
-                        }
-                      />
-                      <span className="form-field-redio">Per day</span>
-                    </label>
-                  </div>
-                </div>
-              </div>
-
-              {formData["is_24/7"] && (
-                <>
-                  <div className="form-row">
-                    <div className="form-field">
-                      <label>Start Date & Time</label>
-                      <input
-                        type="datetime-local"
-                        name="Start_Date"
-                        value={formData.Start_Date}
-                        min={new Date().toISOString().slice(0, 1)}
-                        onChange={handleInputChange}
-                        required
-                      />
-                      {formErrors.Start_Date && (
-                        <div className="text-danger small">
-                          {formErrors.Start_Date}
-                        </div>
-                      )}
+                <div className="card border border-danger-subtle shadow-sm p-4 mb-4">
+                  <h6 className="fw-bold mb-3">Guard Needed For?</h6>
+                  <div className="row">
+                    <div className="col-md-6">
+                      <div className="form-check">
+                        <input
+                          className="form-check-input"
+                          type="radio"
+                          name="availability"
+                          id="availability247"
+                          checked={formData["is_24/7"]}
+                          onChange={() =>
+                            setFormData({
+                              ...formData,
+                              "is_24/7": true,
+                              is_per_day: false,
+                            })
+                          }
+                        />
+                        <label
+                          className="form-check-label ms-2"
+                          htmlFor="availability247"
+                        >
+                          24/7
+                        </label>
+                      </div>
                     </div>
-                    <div className="form-field">
-                      <label>End Date & Time</label>
-                      <input
-                        type="datetime-local"
-                        name="End_Date"
-                        value={formData.End_Date}
-                        onChange={handleInputChange}
-                        min={
-                          formData.Start_Date ||
-                          new Date().toISOString().slice(0, 16)
-                        }
-                        required
-                      />
-                      {formErrors.End_Date && (
-                        <div className="text-danger small">
-                          {formErrors.End_Date}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <p className="availability-note">
-                    <strong>Note:</strong> {getAvailabilityMessage(formData)}
-                  </p>
-                </>
-              )}
-
-              {formData?.is_per_day && (
-                <>
-                  <div className="form-row">
-                    <div className="form-field">
-                      <label>Start Date</label>
-                      <input
-                        type="date"
-                        name="Start_Date"
-                        value={formData.Start_Date}
-                        min={getLocalDateString()}
-                        onChange={handleInputChange}
-                        required
-                      />
-                    </div>
-
-                    <div className="form-field">
-                      <label>End Date</label>
-                      <input
-                        type="date"
-                        name="End_Date"
-                        value={formData.End_Date}
-                        min={formData.Start_Date || getLocalDateString()}
-                        onChange={handleInputChange}
-                        required
-                      />
+                    <div className="col-md-6">
+                      <div className="form-check">
+                        <input
+                          className="form-check-input"
+                          type="radio"
+                          name="availability"
+                          id="availabilityPerDay"
+                          checked={formData["is_per_day"]}
+                          onChange={() =>
+                            setFormData({
+                              ...formData,
+                              "is_24/7": false,
+                              is_per_day: true,
+                            })
+                          }
+                        />
+                        <label
+                          className="form-check-label ms-2"
+                          htmlFor="availabilityPerDay"
+                        >
+                          Per Day
+                        </label>
+                      </div>
                     </div>
                   </div>
 
-                  {formData.Start_Date && formData.End_Date && (
-                    <div>
-                      {(() => {
-                        const weeks = groupSchedulesByWeek(dailySchedules);
-                        const weekKeys = Object.keys(weeks).sort();
-
-                        return weekKeys.map((weekKey, weekIndex) => {
-                          const week = weeks[weekKey];
-                          const canCopyToSubsequent = canCopyToSubsequentWeeks(
-                            weekKey,
-                            weekKeys
-                          );
-
-                          return (
-                            <div key={weekKey} className="week-group ">
-                              <div className="d-flex justify-content-between align-items-center copy-prev-week">
-                                {weekIndex > 0 && (
-                                  <div className="form-check">
-                                    <input
-                                      className="form-check-input"
-                                      type="checkbox"
-                                      id={`copyWeek-${weekKey}`}
-                                      checked={copiedWeeks[weekKey] || false}
-                                      onChange={(e) =>
-                                        handleCopyWeekToggle(
-                                          e.target.checked,
-                                          weekKey
-                                        )
-                                      }
-                                    />
-                                    <label
-                                      className="form-check-label ms-2"
-                                      htmlFor={`copyWeek-${weekKey}`}
-                                      style={{ cursor: "pointer" }}
-                                    >
-                                      Same time as previous week
-                                    </label>
-                                  </div>
-                                )}
-                              </div>
-                              {weekIndex === 0 && (
-                                <div className="d-none d-md-flex fw-bold border-bottom pb-2 mb-2 text-center">
-                                  <div className="col-md-3 text-start">
-                                    Date
-                                  </div>
-                                  <div className="col-md-3">Hours per Day</div>
-                                  <div className="col-md-3">Start Time</div>
-                                  <div className="col-md-3">End Time</div>
-                                </div>
-                              )}
-
-                              {week.schedules.map((schedule, dayIndex) => {
-                                const globalIndex = dailySchedules.findIndex(
-                                  (s) => s.date === schedule.date
-                                );
-
-                                {
-                                  return (
-                                    <div
-                                      key={schedule.date}
-                                      className="border rounded p-2 mb-3 bg-white schedule-row"
-                                    >
-                                      <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between">
-                                        <div className="col-md-3 d-flex align-items-center mb-2 mb-md-0">
-                                          <input
-                                            type="checkbox"
-                                            className="form-check-input me-2"
-                                            checked={schedule.enabled}
-                                            onChange={() =>
-                                              toggleDayEnabled(globalIndex)
-                                            }
-                                          />
-                                          <label className="fw-semibold mb-0">
-                                            {(() => {
-                                              const [year, month, day] =
-                                                schedule.date
-                                                  .split("-")
-                                                  .map(Number);
-                                              const localDate = new Date(
-                                                year,
-                                                month - 1,
-                                                day
-                                              );
-                                              return localDate.toLocaleDateString(
-                                                "en-US",
-                                                {
-                                                  weekday: "short",
-                                                  month: "short",
-                                                  day: "numeric",
-                                                  timeZone: getUserTimezone(),
-                                                }
-                                              );
-                                            })()}
-                                          </label>
-                                        </div>
-
-                                        {schedule.enabled && (
-                                          <div className="row w-100">
-                                            <div className="col-12 col-md-4 mb-2 mb-md-0">
-                                              <div className="d-md-none fw-semibold small mb-1">
-                                                Hours per Day
-                                              </div>
-                                              <input
-                                                type="text"
-                                                className="form-control"
-                                                value={
-                                                  schedule.hours_input ??
-                                                  convertHoursToHHMM(
-                                                    schedule.hours_per_day
-                                                  )
-                                                }
-                                                onChange={(e) => {
-                                                  const value = e.target.value
-                                                    .replace(/\s/g, "")
-                                                    .replace(".", ":");
-                                                  if (
-                                                    isValidHoursInput(value)
-                                                  ) {
-                                                    handleHoursInputChange(
-                                                      globalIndex,
-                                                      value
-                                                    );
-                                                  }
-                                                }}
-                                                onBlur={() =>
-                                                  handleHoursInputBlur(
-                                                    globalIndex
-                                                  )
-                                                }
-                                                placeholder="e.g., 8:00"
-                                              />
-                                              {formErrors[
-                                                `hours_${globalIndex}`
-                                              ] && (
-                                                  <div className="text-danger small">
-                                                    {
-                                                      formErrors[
-                                                      `hours_${globalIndex}`
-                                                      ]
-                                                    }
-                                                  </div>
-                                                )}
-                                            </div>
-
-                                            <div className="col-12 col-md-4 mb-2 mb-md-0">
-                                              <div className="d-md-none fw-semibold small mb-1">
-                                                Start Time
-                                              </div>
-                                              <input
-                                                type="time"
-                                                className="form-control"
-                                                value={schedule.start_time}
-                                                onChange={(e) =>
-                                                  handleDailyScheduleChange(
-                                                    globalIndex,
-                                                    "start_time",
-                                                    e.target.value
-                                                  )
-                                                }
-                                              />
-                                              {formErrors[
-                                                `start_time_${globalIndex}`
-                                              ] && (
-                                                  <div className="text-danger small">
-                                                    {
-                                                      formErrors[
-                                                      `start_time_${globalIndex}`
-                                                      ]
-                                                    }
-                                                  </div>
-                                                )}
-                                            </div>
-
-                                            <div className="col-12 col-md-4 mb-2 mb-md-0">
-                                              <div className="d-md-none fw-semibold small mb-1">
-                                                End Time
-                                              </div>
-                                              <input
-                                                type="time"
-                                                className="form-control"
-                                                value={schedule.end_time}
-                                                onChange={(e) =>
-                                                  handleDailyScheduleChange(
-                                                    globalIndex,
-                                                    "end_time",
-                                                    e.target.value
-                                                  )
-                                                }
-                                              />
-                                              {formErrors[
-                                                `end_time_${globalIndex}`
-                                              ] && (
-                                                  <div className="text-danger small">
-                                                    {
-                                                      formErrors[
-                                                      `end_time_${globalIndex}`
-                                                      ]
-                                                    }
-                                                  </div>
-                                                )}
-                                            </div>
-                                          </div>
-                                        )}
-                                      </div>
-                                    </div>
-                                  );
-                                }
-                              })}
+                  {formData["is_24/7"] && (
+                    <>
+                      <div className="row g-4 mt-3">
+                        <div className="col-md-6">
+                          <label className="form-label fw-semibold">
+                            Start Date & Time<span className="text-danger">*</span>
+                          </label>
+                          <input
+                            type="datetime-local"
+                            name="Start_Date"
+                            value={formData.Start_Date}
+                            min={new Date().toISOString().slice(0, 1)}
+                            onChange={handleInputChange}
+                            className="form-control"
+                            required
+                          />
+                          {formErrors.Start_Date && (
+                            <div className="text-danger small mt-1">
+                              {formErrors.Start_Date}
                             </div>
-                          );
-                        });
-                      })()}
+                          )}
+                        </div>
+                        <div className="col-md-6">
+                          <label className="form-label fw-semibold">
+                            End Date & Time<span className="text-danger">*</span>
+                          </label>
+                          <input
+                            type="datetime-local"
+                            name="End_Date"
+                            value={formData.End_Date}
+                            onChange={handleInputChange}
+                            min={
+                              formData.Start_Date ||
+                              new Date().toISOString().slice(0, 16)
+                            }
+                            className="form-control"
+                            required
+                          />
+                          {formErrors.End_Date && (
+                            <div className="text-danger small mt-1">
+                              {formErrors.End_Date}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <p className="alert mt-3 mb-0 py-2 px-3" style={{ backgroundColor: "#e7f7ed", color: "#1f5133" }}>
+                        <strong>Note:</strong> {getAvailabilityMessage(formData)}
+                      </p>
+                    </>
+                  )}
 
-                      {formErrors.dailySchedules && (
-                        <div className="text-danger mb-3">
-                          {formErrors.dailySchedules}
+                  {formData?.is_per_day && (
+                    <>
+                      <div className="row g-4 mt-3">
+                        <div className="col-md-6">
+                          <label className="form-label fw-semibold">
+                            Start Date<span className="text-danger">*</span>
+                          </label>
+                          <input
+                            type="date"
+                            name="Start_Date"
+                            value={formData.Start_Date}
+                            min={getLocalDateString()}
+                            onChange={handleInputChange}
+                            className="form-control"
+                            required
+                          />
+                        </div>
+                        <div className="col-md-6">
+                          <label className="form-label fw-semibold">
+                            End Date<span className="text-danger">*</span>
+                          </label>
+                          <input
+                            type="date"
+                            name="End_Date"
+                            value={formData.End_Date}
+                            min={formData.Start_Date || getLocalDateString()}
+                            onChange={handleInputChange}
+                            className="form-control"
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      {formData.Start_Date && formData.End_Date && (
+                        <div className="mt-4">
+                          {(() => {
+                            const weeks = groupSchedulesByWeek(dailySchedules);
+                            const weekKeys = Object.keys(weeks).sort();
+
+                            return weekKeys.map((weekKey, weekIndex) => {
+                              const week = weeks[weekKey];
+
+                              return (
+                                <div key={weekKey} className="mb-3">
+                                  <div className="d-flex justify-content-between align-items-center copy-prev-week">
+                                    {weekIndex > 0 && (
+                                      <div className="form-check">
+                                        <input
+                                          className="form-check-input"
+                                          type="checkbox"
+                                          id={`copyWeek-${weekKey}`}
+                                          checked={copiedWeeks[weekKey] || false}
+                                          onChange={(e) =>
+                                            handleCopyWeekToggle(
+                                              e.target.checked,
+                                              weekKey
+                                            )
+                                          }
+                                        />
+                                        <label
+                                          className="form-check-label ms-2"
+                                          htmlFor={`copyWeek-${weekKey}`}
+                                          style={{ cursor: "pointer" }}
+                                        >
+                                          Same time as previous week
+                                        </label>
+                                      </div>
+                                    )}
+                                  </div>
+                                  {weekIndex === 0 && (
+                                    <div className="d-none d-md-flex fw-bold border-bottom pb-2 mb-2 text-center">
+                                      <div className="col-md-3 text-start">
+                                        Date
+                                      </div>
+                                      <div className="col-md-3">Hours per Day</div>
+                                      <div className="col-md-3">Start Time</div>
+                                      <div className="col-md-3">End Time</div>
+                                    </div>
+                                  )}
+
+                                  {week.schedules.map((schedule) => {
+                                    const globalIndex = dailySchedules.findIndex(
+                                      (s) => s.date === schedule.date
+                                    );
+
+                                    return (
+                                      <div
+                                        key={schedule.date}
+                                        className="border rounded p-2 mb-3 bg-white schedule-row"
+                                      >
+                                        <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between">
+                                          <div className="col-md-3 d-flex align-items-center mb-2 mb-md-0">
+                                            <input
+                                              type="checkbox"
+                                              className="form-check-input me-2"
+                                              checked={schedule.enabled}
+                                              onChange={() =>
+                                                toggleDayEnabled(globalIndex)
+                                              }
+                                            />
+                                            <label className="fw-semibold mb-0">
+                                              {(() => {
+                                                const [year, month, day] =
+                                                  schedule.date
+                                                    .split("-")
+                                                    .map(Number);
+                                                const localDate = new Date(
+                                                  year,
+                                                  month - 1,
+                                                  day
+                                                );
+                                                return localDate.toLocaleDateString(
+                                                  "en-US",
+                                                  {
+                                                    weekday: "short",
+                                                    month: "short",
+                                                    day: "numeric",
+                                                    timeZone: getUserTimezone(),
+                                                  }
+                                                );
+                                              })()}
+                                            </label>
+                                          </div>
+
+                                          {schedule.enabled && (
+                                            <div className="row w-100">
+                                              <div className="col-12 col-md-4 mb-2 mb-md-0">
+                                                <div className="d-md-none fw-semibold small mb-1">
+                                                  Hours per Day
+                                                </div>
+                                                <input
+                                                  type="text"
+                                                  className="form-control"
+                                                  value={
+                                                    schedule.hours_input ??
+                                                    convertHoursToHHMM(
+                                                      schedule.hours_per_day
+                                                    )
+                                                  }
+                                                  onChange={(e) => {
+                                                    const value = e.target.value
+                                                      .replace(/\s/g, "")
+                                                      .replace(".", ":");
+                                                    if (
+                                                      isValidHoursInput(value)
+                                                    ) {
+                                                      handleHoursInputChange(
+                                                        globalIndex,
+                                                        value
+                                                      );
+                                                    }
+                                                  }}
+                                                  onBlur={() =>
+                                                    handleHoursInputBlur(
+                                                      globalIndex
+                                                    )
+                                                  }
+                                                  placeholder="e.g., 8:00"
+                                                />
+                                                {formErrors[
+                                                  `hours_${globalIndex}`
+                                                ] && (
+                                                    <div className="text-danger small">
+                                                      {
+                                                        formErrors[
+                                                        `hours_${globalIndex}`
+                                                        ]
+                                                      }
+                                                    </div>
+                                                  )}
+                                              </div>
+
+                                              <div className="col-12 col-md-4 mb-2 mb-md-0">
+                                                <div className="d-md-none fw-semibold small mb-1">
+                                                  Start Time
+                                                </div>
+                                                <input
+                                                  type="time"
+                                                  className="form-control"
+                                                  value={schedule.start_time}
+                                                  onChange={(e) =>
+                                                    handleDailyScheduleChange(
+                                                      globalIndex,
+                                                      "start_time",
+                                                      e.target.value
+                                                    )
+                                                  }
+                                                />
+                                                {formErrors[
+                                                  `start_time_${globalIndex}`
+                                                ] && (
+                                                    <div className="text-danger small">
+                                                      {
+                                                        formErrors[
+                                                        `start_time_${globalIndex}`
+                                                        ]
+                                                      }
+                                                    </div>
+                                                  )}
+                                              </div>
+
+                                              <div className="col-12 col-md-4 mb-2 mb-md-0">
+                                                <div className="d-md-none fw-semibold small mb-1">
+                                                  End Time
+                                                </div>
+                                                <input
+                                                  type="time"
+                                                  className="form-control"
+                                                  value={schedule.end_time}
+                                                  onChange={(e) =>
+                                                    handleDailyScheduleChange(
+                                                      globalIndex,
+                                                      "end_time",
+                                                      e.target.value
+                                                    )
+                                                  }
+                                                />
+                                                {formErrors[
+                                                  `end_time_${globalIndex}`
+                                                ] && (
+                                                    <div className="text-danger small">
+                                                      {
+                                                        formErrors[
+                                                        `end_time_${globalIndex}`
+                                                        ]
+                                                      }
+                                                    </div>
+                                                  )}
+                                              </div>
+                                            </div>
+                                          )}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              );
+                            });
+                          })()}
+
+                          {formErrors.dailySchedules && (
+                            <div className="text-danger mb-3">
+                              {formErrors.dailySchedules}
+                            </div>
+                          )}
                         </div>
                       )}
-                    </div>
+                      <p className="alert mt-3 mb-0 py-2 px-3" style={{ backgroundColor: "#e7f7ed", color: "#1f5133" }}>
+                        <strong>Note:</strong> {getAvailabilityMessage(formData)}
+                      </p>
+                    </>
                   )}
-                  <p className="availability-note">
-                    <strong>Note:</strong> {getAvailabilityMessage(formData)}
-                  </p>
-                </>
-              )}
+                </div>
 
-              <div className="form-row">
-                <div className="form-row-box">
-                  <h3 className="sub-heading">Billing Address</h3>
+                <div className="card border border-danger-subtle shadow-sm p-4 mb-4">
+                  <div className="row g-4">
+                    <div className="col-12 col-lg-6">
+                      <h6 className="fw-bold mb-3">Billing Address</h6>
 
-                  <div className="form-field">
-                    <label>Company/Business Name</label>
-                    <input
-                      type="text"
-                      name="Location_Business_Name"
-                      value={formData.Location_Business_Name}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold">
+                          Company/Business Name
+                          <span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          name="Location_Business_Name"
+                          value={formData.Location_Business_Name}
+                          onChange={handleInputChange}
+                          className="form-control"
+                          required
+                        />
+                      </div>
 
-                  <div className="form-field">
-                    <label>Street</label>
-                    <input
-                      type="text"
-                      name="Street"
-                      value={formData.Street}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold">
+                          Street<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          name="Street"
+                          value={formData.Street}
+                          onChange={handleInputChange}
+                          className="form-control"
+                          required
+                        />
+                      </div>
 
-                  <div className="form-field">
-                    <label>Country</label>
-                    <select
-                      name="Country"
-                      value={
-                        countries.find((c) => c.name === formData.Country)
-                          ?.isoCode || ""
-                      }
-                      onChange={handleCountryChange}
-                      required
-                      disabled
-                    >
-                      <option value="">Select Country</option>
-                      {countries.map((country) => (
-                        <option key={country.isoCode} value={country.isoCode}>
-                          {country.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold">
+                          Country<span className="text-danger">*</span>
+                        </label>
+                        <select
+                          name="Country"
+                          value={
+                            countries.find((c) => c.name === formData.Country)
+                              ?.isoCode || ""
+                          }
+                          onChange={handleCountryChange}
+                          className="form-select"
+                          required
+                          disabled
+                        >
+                          <option value="">Select Country</option>
+                          {countries.map((country) => (
+                            <option key={country.isoCode} value={country.isoCode}>
+                              {country.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
 
-                  <div className="form-field">
-                    <label>State</label>
-                    <select
-                      name="State"
-                      value={formData.State}
-                      onChange={handleStateChange}
-                      required
-                    >
-                      {StateList.map((state) => (
-                        <option key={state.value} value={state.value}>
-                          {state.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold">
+                          State<span className="text-danger">*</span>
+                        </label>
+                        <select
+                          name="State"
+                          value={formData.State}
+                          onChange={handleStateChange}
+                          className="form-select"
+                          required
+                        >
+                          {StateList.map((state) => (
+                            <option key={state.value} value={state.value}>
+                              {state.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
 
-                  <div className="form-field">
-                    <label>City</label>
-                    <input
-                      type="text"
-                      name="City"
-                      value={formData.City}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold">
+                          City<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          name="City"
+                          value={formData.City}
+                          onChange={handleInputChange}
+                          className="form-control"
+                          required
+                        />
+                      </div>
 
-                  <div className="form-field">
-                    <label>Zip Code</label>
-                    <input
-                      type="text"
-                      name="Zip_Code"
-                      value={formData.Zip_Code}
-                      onChange={handleInputChange}
-                      required
-                    />
+                      <div className="mb-0">
+                        <label className="form-label fw-semibold">
+                          Zip Code<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          name="Zip_Code"
+                          value={formData.Zip_Code}
+                          onChange={handleInputChange}
+                          className="form-control"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="col-12 col-lg-6">
+                      <div className="d-flex justify-content-between align-items-center mb-2">
+                        <h6 className="fw-bold mb-0">Service Address</h6>
+                        <div className="form-check">
+                          <input
+                            type="checkbox"
+                            checked={sameAsBilling}
+                            onChange={handleSameAsBillingChange}
+                            className="form-check-input"
+                            id="sameAsBilling"
+                          />
+                          <label
+                            className="form-check-label ms-2"
+                            htmlFor="sameAsBilling"
+                          >
+                            Same as Billing
+                          </label>
+                        </div>
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold">
+                          Company/Business Name
+                          <span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          name="Service_Loc_Business"
+                          value={formData.Service_Loc_Business}
+                          onChange={handleInputChange}
+                          className="form-control"
+                          required
+                        />
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold">
+                          Street<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          name="Service_Street"
+                          value={formData.Service_Street}
+                          onChange={handleInputChange}
+                          className="form-control"
+                          required
+                        />
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold">Country</label>
+                        <select
+                          name="Service_Country"
+                          value="US"
+                          className="form-select"
+                          disabled
+                        >
+                          <option value="US">United States</option>
+                        </select>
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold">
+                          Service State<span className="text-danger">*</span>
+                        </label>
+                        <select
+                          name="Service_State"
+                          value={formData.Service_State}
+                          onChange={handleServiceStateChange}
+                          className="form-select"
+                          required
+                        >
+                          {StateList.map((state) => (
+                            <option key={state.value} value={state.value}>
+                              {state.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold">
+                          City<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          name="Service_City"
+                          value={formData.Service_City}
+                          onChange={handleInputChange}
+                          className="form-control"
+                          required
+                        />
+                      </div>
+
+                      <div className="mb-0">
+                        <label className="form-label fw-semibold">
+                          Zip Code<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          name="Service_Zip_Code"
+                          value={formData.Service_Zip_Code}
+                          onChange={handleInputChange}
+                          className="form-control"
+                          required
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div className="form-row-box">
-                  <div className="form-field checkbox-field">
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={sameAsBilling}
-                        onChange={handleSameAsBillingChange}
-                        className="checkbox"
-                      />
-                      Same as Billing Address
-                    </label>
-                  </div>
+                <p className="text-muted fst-italic">
+                  Note: Fields marked with <span className="text-danger">*</span>{" "}
+                  are required
+                </p>
 
-                  <h3 className="sub-heading">Service Address</h3>
-
-                  <div className="form-field">
-                    <label>Company/Business Name</label>
-                    <input
-                      type="text"
-                      name="Service_Loc_Business"
-                      value={formData.Service_Loc_Business}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="form-field">
-                    <label>Street</label>
-                    <input
-                      type="text"
-                      name="Service_Street"
-                      value={formData.Service_Street}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="form-field">
-                    <label>Country</label>
-                    <select name="Service_Country" value="US" disabled>
-                      <option value="US">United States</option>
-                    </select>
-                  </div>
-
-                  <div className="form-field">
-                    <label>Service State</label>
-                    <select
-                      name="Service_State"
-                      value={formData.Service_State}
-                      onChange={handleServiceStateChange}
-                      required
-                    >
-                      {StateList.map((state) => (
-                        <option key={state.value} value={state.value}>
-                          {state.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="form-field">
-                    <label>City</label>
-                    <input
-                      type="text"
-                      name="Service_City"
-                      value={formData.Service_City}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="form-field">
-                    <label>Zip Code</label>
-                    <input
-                      type="text"
-                      name="Service_Zip_Code"
-                      value={formData.Service_Zip_Code}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
+                <div className="d-flex justify-content-center">
+                  <button
+                    type="submit"
+                    className="btn btn-success px-5"
+                    disabled={loading}
+                  >
+                    {loading ? "Submitting..." : "Submit"}
+                  </button>
                 </div>
-              </div>
-
-              <p className="required-note">
-                Note: Fields marked with * are required
-              </p>
-
-              <div className="form-actions">
-                <button type="submit" className="submit-btn" disabled={loading}>
-                  {loading ? "Submitting..." : "Submit"}
-                </button>
-              </div>
+              </form>
             </div>
-          </form>
+          </div>
         </div>
       </div>
     </>

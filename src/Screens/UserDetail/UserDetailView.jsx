@@ -483,6 +483,37 @@ export const UserDetailView = () => {
                     </div>
                   </div>
 
+                  <div className="card mb-3 shadow-sm border-0">
+                    <div className="card-header bg-dark text-white fw-bold">
+                      <i className="bi bi-camera-video-fill me-2"></i>
+                      Verification Video
+                    </div>
+                    <div className="card-body">
+                      {userData?.video_url ? (
+                        <div className="d-flex justify-content-center">
+                          <video
+                            src={userData.video_url}
+                            controls
+                            style={{
+                              width: "100%",
+                              maxWidth: "400px",
+                              maxHeight: "225px",
+                              borderRadius: "10px",
+                              boxShadow: "0 0.5rem 1rem rgba(0,0,0,0.15)",
+                              backgroundColor: "black",
+                            }}
+                          >
+                            Your browser does not support the video tag.
+                          </video>
+                        </div>
+                      ) : (
+                        <p className="text-muted mb-0 text-center">
+                          No verification video uploaded.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
                   {selectedImage && (
                     <div
                       className="modal fade show d-block"

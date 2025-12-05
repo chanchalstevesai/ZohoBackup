@@ -1,0 +1,93 @@
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+}
+
+.loader {
+  width: fit-content;
+  font-size: clamp(32px, 5vw, 48px);
+  font-family: var(--bs-body-font-family, "Segoe UI", sans-serif);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--bs-warning);
+  background: conic-gradient(var(--bs-warning) 0 0) 0/0% 100% no-repeat text;
+  animation: l1 1s linear infinite;
+}
+
+.loader:before {
+  content: "Fast Guard";
+}
+
+.basic-quote-form .form-control,
+.basic-quote-form .form-select,
+.basic-quote-form textarea {
+  border: 1px solid #dc3545 !important;
+  box-shadow: none;
+}
+
+.basic-quote-form .form-control:focus,
+.basic-quote-form .form-select:focus,
+.basic-quote-form textarea:focus {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 0.1rem rgba(220, 53, 69, 0.25);
+}
+@keyframes l1 {
+  to {
+    background-size: 120% 100%;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.schedule-row {
+  padding: 4px !important;
+  margin-bottom: 6px !important;
+}
+
+.schedule-row .form-control {
+  height: 31px;
+  padding: 0.25rem 0.45rem;
+  font-size: 0.85rem;
+}
+
+.schedule-row label {
+  font-size: 0.85rem;
+}
+
+.schedule-row .form-check-input {
+  width: 14px;
+  height: 14px;
+}
+
+.copy-prev-week {
+  margin-top: 35px;
+  margin-bottom: 1px;
+}
+
+.copy-prev-week .form-check-input {
+  width: 14px;
+  height: 14px;
+  margin-top: 0;
+}
+
+.copy-prev-week .form-check-label {
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.copy-prev-week .form-check {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  margin: 0;
+}

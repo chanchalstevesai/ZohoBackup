@@ -2,7 +2,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 import Loader from "../../../Component/Loader";
-import { GetuserDetail } from "../../../Networking/APIs/UserGetDetails";
+import {
+  GetuserDetail,
+  NotesDetailSubmit,
+} from "../../../Networking/APIs/UserGetDetails";
 import PassportUploadForm from "../../../PassportForm";
 import { Button, Modal } from "react-bootstrap";
 import CallAction from "../../UserDetail/CallAction";
@@ -20,6 +23,9 @@ export const ApprovedView = () => {
   const [showBadgeModal, setShowBadgeModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [show, setShow] = useState(false);
+  const [note, setNote] = useState("");
+  const [savingNote, setSavingNote] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
 
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
@@ -79,6 +85,30 @@ export const ApprovedView = () => {
   useEffect(() => {
     fetchData();
   }, [dispatch, id]);
+
+  useEffect(() => {
+    if (userData?.notes) {
+      setNote(userData.notes);
+    }
+  }, [userData]);
+
+  const handleSaveNote = async () => {
+    if (!note.trim()) {
+      toast.warning("Note cannot be empty.");
+      return;
+    }
+    setSavingNote(true);
+    try {
+      const payload = { id: userData.id, notes: note };
+      await dispatch(NotesDetailSubmit(payload)).unwrap();
+      await fetchData();
+      toast.success("Note saved.");
+    } catch (err) {
+      toast.error(err.message || "Error saving note.");
+    } finally {
+      setSavingNote(false);
+    }
+  };
 
   const handleFilePreview = (user) => {
     const { resume, file_type, file_name } = user;
@@ -163,14 +193,39 @@ export const ApprovedView = () => {
           <div className="row justify-content-center">
             <div
               className="col-12 col-lg-8 mb-4"
-              style={{ borderRadius: "12px" }}
+              style={{ borderRadius: "12px", position: "relative" }}
             >
+              {/* Large Watermark Overlay */}
+              <div
+                style={{
+                  position: "absolute",
+                  top: "50%",
+                  left: "50%",
+                  transform: "translate(-50%, -50%) rotate(-30deg)",
+                  zIndex: 1,
+                  pointerEvents: "none",
+                  opacity: 0.2,
+                }}
+              >
+                <img
+                  src="/approved.png"
+                  alt="Approved Watermark"
+                  style={{
+                    width: "400px",
+                    maxWidth: "80vw",
+                    height: "auto",
+                  }}
+                />
+              </div>
+
               <div
                 className="shadow-sm"
                 style={{
                   borderRadius: "12px",
                   background: "#fffef9",
                   overflow: "hidden",
+                  position: "relative",
+                  zIndex: 2,
                 }}
               >
                 <div
@@ -181,19 +236,6 @@ export const ApprovedView = () => {
                     padding: "15px",
                   }}
                 >
-                  <div className="d-flex align-items-center mt-2 mt-md-0">
-                    <span className="text-success fw-bold">APPROVED</span>
-                    <img
-                      src="https://cdn-icons-png.flaticon.com/512/845/845646.png"
-                      alt="Approved"
-                      style={{
-                        width: "30px",
-                        height: "30px",
-                        marginLeft: "8px",
-                      }}
-                    />
-                  </div>
-
                   <div className="text-black fw-bold mb-2 mb-md-0">
                     GUARD DETAILS
                   </div>
@@ -304,9 +346,8 @@ export const ApprovedView = () => {
                     <div className="col-md-4">
                       <strong>On Call:</strong>{" "}
                       <span
-                        className={`badge ${
-                          userData.on_call ? "bg-success" : "bg-secondary"
-                        }`}
+                        className={`badge ${userData.on_call ? "bg-success" : "bg-secondary"
+                          }`}
                       >
                         {userData.on_call}
                       </span>
@@ -314,9 +355,8 @@ export const ApprovedView = () => {
                     <div className="col-md-4">
                       <strong>Job Alerts:</strong>{" "}
                       <span
-                        className={`badge ${
-                          userData.job_alerts ? "bg-success" : "bg-secondary"
-                        }`}
+                        className={`badge ${userData.job_alerts ? "bg-success" : "bg-secondary"
+                          }`}
                       >
                         {userData.job_alerts}
                       </span>
@@ -333,9 +373,8 @@ export const ApprovedView = () => {
                     <div className="col-md-4">
                       <strong>Privacy Consent:</strong>{" "}
                       <span
-                        className={`badge ${
-                          userData.privacy_consent ? "bg-success" : "bg-danger"
-                        }`}
+                        className={`badge ${userData.privacy_consent ? "bg-success" : "bg-danger"
+                          }`}
                       >
                         {userData.privacy_consent ? "Yes" : "No"}
                       </span>
@@ -353,21 +392,181 @@ export const ApprovedView = () => {
                       <strong>Expiration Date:</strong>{" "}
                       {userData?.expiration_date
                         ? (() => {
-                            const date = new Date(userData.expiration_date);
-                            const month = String(date.getMonth() + 1).padStart(
-                              2,
-                              "0"
-                            );
-                            const day = String(date.getDate()).padStart(2, "0");
-                            const year = String(date.getFullYear()).slice(-2);
-                            return `${month}/${day}/${year}`;
-                          })()
+                          const date = new Date(userData.expiration_date);
+                          const month = String(date.getMonth() + 1).padStart(
+                            2,
+                            "0"
+                          );
+                          const day = String(date.getDate()).padStart(2, "0");
+                          const year = String(date.getFullYear()).slice(-2);
+                          return `${month}/${day}/${year}`;
+                        })()
                         : "N/A"}
                     </div>
 
                     <div className="col-md-4">
                       <strong>Speaking English:</strong>{" "}
                       {userData.english_language}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="card mb-3 shadow-sm border-0">
+                  <div className="card-header bg-dark text-white fw-bold">
+                    <i className="bi bi-images me-2"></i>All Uploaded Images
+                  </div>
+                  <div className="card-body row g-3">
+                    {[
+                      "driver_license",
+                      "firewatch_certificate",
+                      "security_guard_license",
+                      "social_security_card",
+                    ].map((key) => {
+                      const imageUrl = userData?.[key]?.image;
+                      if (!imageUrl) return null;
+                      return (
+                        <div
+                          className="col-md-3 col-sm-6 d-flex justify-content-center align-items-center"
+                          key={key}
+                        >
+                          <div className="text-center">
+                            <p className="fw-bold text-capitalize">
+                              {key.replace(/_/g, " ")}
+                            </p>
+                            <img
+                              src={imageUrl}
+                              alt={key}
+                              className="img-thumbnail shadow-sm"
+                              style={{
+                                height: "150px",
+                                width: "220px",
+                                objectFit: "cover",
+                                borderRadius: "10px",
+                              cursor: "pointer",
+                              }}
+                            onClick={() => setSelectedImage(imageUrl)}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    {userData?.images?.map((imgObj, i) => {
+                      const [fileName, imageUrl] = Object.entries(imgObj)[0];
+                      return (
+                        <div
+                          className="col-md-3 col-sm-6 text-center"
+                          key={i}
+                        >
+                          <p className="fw-bold">HeadShot</p>
+                          <div className="d-flex justify-content-center">
+                            <img
+                              src={imageUrl}
+                              alt={fileName}
+                              className="img-thumbnail shadow-sm"
+                              style={{
+                                height: "150px",
+                                width: "220px",
+                                objectFit: "cover",
+                                borderRadius: "10px",
+                              cursor: "pointer",
+                              }}
+                            onClick={() => setSelectedImage(imageUrl)}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {selectedImage && (
+                  <div
+                    className="modal fade show d-block"
+                    tabIndex="-1"
+                    style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
+                    onClick={() => setSelectedImage(null)}
+                  >
+                    <div className="modal-dialog modal-dialog-centered modal-xl">
+                      <div className="modal-content bg-transparent border-0 text-center">
+                        <img
+                          src={selectedImage}
+                          alt="Preview"
+                          className="img-fluid rounded"
+                          style={{ maxHeight: "90vh", objectFit: "contain" }}
+                        />
+                        <button
+                          className="btn btn-light mt-3 mx-auto"
+                          style={{ width: "100px" }}
+                          onClick={() => setSelectedImage(null)}
+                        >
+                          Close
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="card mb-3 shadow-sm border-0">
+                  <div className="card-header bg-dark text-white fw-bold">
+                    <i className="bi bi-camera-video-fill me-2"></i>
+                    Verification Video
+                  </div>
+                  <div className="card-body">
+                    {userData?.video_url ? (
+                      <div className="d-flex justify-content-center">
+                        <video
+                          src={userData.video_url}
+                          controls
+                          style={{
+                            width: "100%",
+                            maxWidth: "400px",
+                            maxHeight: "225px",
+                            borderRadius: "10px",
+                            boxShadow: "0 0.5rem 1rem rgba(0,0,0,0.15)",
+                            backgroundColor: "black",
+                          }}
+                        >
+                          Your browser does not support the video tag.
+                        </video>
+                      </div>
+                    ) : (
+                      <p className="text-muted mb-0 text-center">
+                        No verification video uploaded.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="card mb-3 shadow-sm border-0">
+                  <div className="card-header bg-light fw-bold">
+                    <i className="bi bi-journal-text me-2"></i>Admin Notes
+                  </div>
+                  <div className="card-body">
+                    <textarea
+                      className="form-control"
+                      rows="4"
+                      placeholder="Write your notes here..."
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                    />
+                    <div className="text-end mt-3">
+                      <button
+                        className="btn btn-primary btn-sm"
+                        onClick={handleSaveNote}
+                        disabled={savingNote}
+                      >
+                        {savingNote ? (
+                          <>
+                            <span className="spinner-border spinner-border-sm me-2"></span>
+                            Saving...
+                          </>
+                        ) : (
+                          <>
+                            <i className="bi bi-save me-2"></i>Save Note
+                          </>
+                        )}
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -428,8 +627,8 @@ export const ApprovedView = () => {
                                   transition: "transform 0.3s ease",
                                 }}
                                 onMouseOver={(e) =>
-                                  (e.currentTarget.style.transform =
-                                    "scale(1.05)")
+                                (e.currentTarget.style.transform =
+                                  "scale(1.05)")
                                 }
                                 onMouseOut={(e) =>
                                   (e.currentTarget.style.transform = "scale(1)")
@@ -536,10 +735,10 @@ export const ApprovedView = () => {
                   <i className="bi bi-clock-history me-1"></i>
                   <strong>Form submit on</strong>:{" "}
                   {userData.guard_form_submit_on &&
-                  !isNaN(new Date(userData.guard_form_submit_on).getTime())
+                    !isNaN(new Date(userData.guard_form_submit_on).getTime())
                     ? new Date(
-                        userData.guard_form_submit_on
-                      ).toLocaleDateString("US")
+                      userData.guard_form_submit_on
+                    ).toLocaleDateString("US")
                     : "-"}
                 </div>
                 {showBadgeModal && (

@@ -16,7 +16,7 @@ export const Fastguard_IDForm = "subcontractor/fastguard-badge"; //Generate the 
 
 export const Delete_Not_Aprroved = "subcontractor/guard";  //Delete the guard by id
 
-export const Notes = "subcontractor/update-notes";
+export const Notes = "subcontractor/update-notes"; //Update the guard notes 
 
 export const Guardprice = "subcontractor/guard-price";  //Get the guard price list
 

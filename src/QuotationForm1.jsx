@@ -5,9 +5,12 @@ import { useNavigate, Link } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
 import { submitForm } from "./Networking/APIs/ResgistrationFormApi";
+import { Delete_Not_Aprroved } from "./Networking/APIs/NWconfig";
+import axiosInstance from "./Component/Interceptor";
 import Loader from "./Component/Loader";
 import { Country, State, City } from "country-state-city";
 import { US_STATE_CITY_DATA } from "./Component/staticData";
+import "./BasicForm.css";
 
 const initialFormData = {
   email: "",
@@ -38,6 +41,7 @@ const initialFormData = {
   fullName: "",
   images: [],
   imagePreviews: [],
+  verificationVideo: null,
   license_number: "",
   expiration_date: "",
   security_guard_license: { files: [], previews: [], base64Map: {} },
@@ -66,6 +70,7 @@ const QuotationForm1 = () => {
   const closeModal = () => setShowModal(false);
 
   const [showDefinitions, setShowDefinitions] = useState(false);
+  const [showVideoInstructions, setShowVideoInstructions] = useState(false);
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
 
@@ -76,6 +81,7 @@ const QuotationForm1 = () => {
 
   const [selectedCity, setSelectedCity] = useState("");
   const [cities, setCities] = useState([]);
+  const [fastguardLoading, setFastguardLoading] = useState(false);
 
   useEffect(() => {
     const allCountries = Country.getAllCountries();
@@ -97,10 +103,16 @@ const QuotationForm1 = () => {
   const headshotRef = useRef(null);
   const securityLicenseRef = useRef(null);
   const driverLicenseRef = useRef(null);
+  const verificationVideoInputRef = useRef(null);
 
   const toggleDefinitions = (e) => {
     e.preventDefault();
     setShowDefinitions(!showDefinitions);
+  };
+
+  const toggleVideoInstructions = (e) => {
+    e.preventDefault();
+    setShowVideoInstructions(!showVideoInstructions);
   };
 
   const { loading } = useSelector((state) => state.formSlice);
@@ -162,6 +174,33 @@ const QuotationForm1 = () => {
     } else {
       setFormData((prev) => ({ ...prev, resume: null }));
     }
+  };
+
+  const handleVideoChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) {
+      setFormData((prev) => ({ ...prev, verificationVideo: null }));
+      return;
+    }
+
+    const maxSizeInBytes = 50 * 1024 * 1024; // 50MB
+    const allowedExtensions = /\.(mp4|mov|hevc)$/i;
+
+    if (file.size > maxSizeInBytes) {
+      alert("Video is too large. Maximum size is 50MB.");
+      e.target.value = null;
+      setFormData((prev) => ({ ...prev, verificationVideo: null }));
+      return;
+    }
+
+    if (!allowedExtensions.exec(file.name)) {
+      alert("Invalid video type. Allowed formats: mp4, mov, hevc.");
+      e.target.value = null;
+      setFormData((prev) => ({ ...prev, verificationVideo: null }));
+      return;
+    }
+
+    setFormData((prev) => ({ ...prev, verificationVideo: file }));
   };
 
   const handleCancel = () => {
@@ -334,6 +373,8 @@ const QuotationForm1 = () => {
       veteran_status: formData.veteranStatus,
       expiration_date: formData.expiration_date,
       license_number: formData.license_number,
+      video_filename: formData.verificationVideo ? formData.verificationVideo.name : undefined,
+      
       security_guard_license:
         Object.values(formData.security_guard_license.base64Map)[0] || null,
       driver_license:
@@ -359,20 +400,88 @@ const QuotationForm1 = () => {
       formPayload.append("images", JSON.stringify(formData.imageBase64Map));
     }
     try {
+      setFastguardLoading(true);
       const response = await dispatch(submitForm(formPayload));
 
-      if (response.payload.msg == "data inserted") {
-        toast.success("Form submitted successfully!");
-        handleCancel();
+      if (response.payload && response.payload.msg === "data inserted") {
+        const { video_upload_url, guard_id } = response.payload;
+        let uploadSuccessful = true;
 
-        setSelectedCountry("");
-        setSelectedState("");
-      } else if (response.payload.error) {
+        if (formData.verificationVideo && video_upload_url) {
+          try {
+            // // TESTING: Set to true to simulate video upload error
+            // const SIMULATE_UPLOAD_ERROR = true;
+            
+            // if (SIMULATE_UPLOAD_ERROR) {
+            //   throw new Error("Simulated upload error for testing");
+            // }
+
+            // Normalize Content-Type based on file extension to match backend expectations
+            const getContentType = (filename, defaultType) => {
+              const ext = filename.toLowerCase().split('.').pop();
+              const contentTypeMap = {
+                'mp4': 'video/mp4',
+                'mov': 'video/quicktime',
+                'hevc': 'video/mp4',
+                'm4v': 'video/x-m4v'
+              };
+              return contentTypeMap[ext] || defaultType || 'video/mp4';
+            };
+
+            const contentType = getContentType(
+              formData.verificationVideo.name,
+              formData.verificationVideo.type
+            );
+
+            const uploadResponse = await fetch(video_upload_url, {
+              method: "PUT",
+              headers: {
+                "Content-Type": contentType,
+              },
+              body: formData.verificationVideo,
+            });
+
+            if (!uploadResponse.ok) {
+              uploadSuccessful = false;
+              throw new Error(
+                `Video upload failed. Status: ${uploadResponse.status}`
+              );
+            }
+            toast.success("Documents uploaded successfully.");
+          } catch (uploadError) {
+            uploadSuccessful = false;
+            console.error("Video upload error:", uploadError);
+            toast.error(
+              "Error uploading Documents. Please submit the form again."
+            );
+
+            if (guard_id) {
+              try {
+                await axiosInstance.delete(
+                  `${Delete_Not_Aprroved}/${guard_id}`
+                );
+              } catch (deleteErr) {
+                console.error("Cleanup delete error:", deleteErr);
+              }
+            }
+          }
+        }
+
+        if (uploadSuccessful) {
+          toast.success("Form submitted successfully!");
+          handleCancel();
+          setSelectedCountry("");
+          setSelectedState("");
+          setSelectedCity("");
+        }
+      } else if (response.payload && response.payload.error) {
         toast.error(response.payload.error);
       }
     } catch (error) {
-      toast.error(response.payload.error);
-      console.error("Submission error:", response.payload.error);
+      console.error("Submission error:", error);
+      toast.error("An error occurred while submitting the form.");
+    } finally {
+      setFastguardLoading(false);
     }
   };
 
@@ -446,6 +555,11 @@ const QuotationForm1 = () => {
 
   return (
     <>
+      {fastguardLoading && (
+        <div className="loader-overlay">
+          <div className="loader"></div>
+        </div>
+      )}
       <ToastContainer position="top-right" autoClose={3000} />
 
       <div className="d-flex align-items-center justify-content-center min-vh-100 bg-light">
@@ -457,7 +571,6 @@ const QuotationForm1 = () => {
           >
             <header className="mb-5">
               <a
-                href="/"
                 className="d-inline-block"
                 style={{ maxWidth: "232px" }}
               >
@@ -775,6 +888,96 @@ const QuotationForm1 = () => {
                           {formData.firewatch_certificate.files[0].name}
                         </span>
                       )}
+                  </div>
+                </div>
+
+                <input
+                  type="file"
+                  ref={verificationVideoInputRef}
+                  accept=".mp4,.mov,.hevc,video/*"
+                  style={{ display: "none" }}
+                  onChange={handleVideoChange}
+                />
+
+                <div className="d-flex align-items-center gap-3">
+                  <button
+                    type="button"
+                    className="btn btn-light border d-flex align-items-center"
+                    onClick={() => verificationVideoInputRef.current?.click()}
+                    style={{ width: "300px" }}
+                  >
+                    <FaUpload className="me-2" />
+                    Upload Verification Video <span className="text-danger">*</span>
+                  </button>
+
+                  <div className="d-flex flex-column">
+                    {formData.verificationVideo && (
+                      <span
+                        className="text-success"
+                        style={{ fontSize: "12px" }}
+                      >
+                        Selected: {formData.verificationVideo.name}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-2">
+                  <a
+                    href="#"
+                    onClick={toggleVideoInstructions}
+                    className="text-primary text-decoration-underline"
+                    style={{ fontSize: "14px" }}
+                  >
+                    Click here to read instructions for creating your video
+                  </a>
+
+                  {showVideoInstructions && (
+                    <div className="card mt-3 p-4 bg-light border">
+                      <div className="mb-2">
+                        <p className="mb-3">
+                          Please record a video (15–30 seconds) wearing a black
+                          button-up or black 3-button polo shirt.
+                        </p>
+                        <p className="mb-2 fw-semibold">
+                          In the video, you MUST:
+                        </p>
+                        <ul
+                          style={{
+                            listStyleType: "disc",
+                            paddingLeft: "20px",
+                            marginBottom: "0",
+                          }}
+                        >
+                          <li>Say your full name</li>
+                          <li>
+                            Say how many years of security experience you have
+                          </li>
+                          <li>
+                            Show your security license on camera and mention the
+                            license type
+                          </li>
+                          <li>Upload the video.</li>
+                          <li>Upload the video in one of the allowed formats: MP4 or MOV</li>
+                          <li>The video should be less than 50MB</li>
+                        </ul>
+                      </div>
+                    </div>
+                  )}
+
+                  <div
+                    className="mt-3 p-3 rounded"
+                    style={{
+                      backgroundColor: "#e7f7ed",
+                      color: "#1f5133",
+                    }}
+                  >
+                    <p className="mb-0" style={{ fontSize: "14px" }}>
+                      <strong>Note:</strong> Please upload all required documents
+                      and the verification video correctly. Do not upload
+                      unnecessary or incorrect files. If the wrong documents are
+                      uploaded, your application may be rejected.
+                    </p>
                   </div>
                 </div>
               </div>
