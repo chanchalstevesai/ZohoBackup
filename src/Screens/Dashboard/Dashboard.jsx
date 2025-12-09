@@ -347,7 +347,7 @@ export const Dashboard = () => {
             }}
           >
             <div className="flex-grow-1 text-center fw-bold text-black">
-            Newly.... Applied Guards
+            Newly Applied Guards.,.,.,.
             </div>
             <div className="text-end" style={{ minWidth: "100px" }}>
               <strong>Total:</strong> {total}
