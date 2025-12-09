@@ -471,9 +471,12 @@ export const Dashboard = () => {
                 )}
               </>
             ) : (
-              <div className="text-center mt-5">
+              <div
+                className="d-flex flex-column align-items-center justify-content-center mt-5"
+                style={{ minHeight: "300px" }}
+              >
                 <img src={NoData} alt="No data" style={{ width: "200px" }} />
-                <h5 className="text-muted mt-3">No Data Found</h5>
+                <h5 className="text-muted mt-3">No new guards have applied yet.</h5>
               </div>
             )}
           </div>

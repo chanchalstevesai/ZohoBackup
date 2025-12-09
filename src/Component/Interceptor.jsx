@@ -27,7 +27,14 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error.response?.status;
-    const message = error.response.data.msg || error.response?.data?.message;
+    const data = error.response?.data || {};
+    const message =
+      data.msg ||
+      data.message ||
+      data.error ||
+      data.detail ||
+      error.message ||
+      "An error occurred.";
     console.log(message, "message");
 
     if (status === 401 && message == "Token has expired") {

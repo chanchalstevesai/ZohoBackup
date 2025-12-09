@@ -87,6 +87,27 @@ export const UserDetailView = () => {
       return;
     }
 
+    // Check if resume is an AWS URL (starts with http/https)
+    if (resume.startsWith("http://") || resume.startsWith("https://")) {
+      // It's an AWS URL, open directly
+      if (
+        ["application/pdf", "image/png", "image/jpeg", "text/html"].includes(
+          file_type
+        )
+      ) {
+        window.open(resume, "_blank");
+      } else {
+        const a = document.createElement("a");
+        a.href = resume;
+        a.target = "_blank";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+      return;
+    }
+
+    // Legacy base64 handling (for backward compatibility)
     const mimeToExtMap = {
       "application/pdf": "pdf",
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
@@ -425,7 +446,8 @@ export const UserDetailView = () => {
                         "security_guard_license",
                         "social_security_card",
                       ].map((key) => {
-                        const imageUrl = userData?.[key]?.image;
+                        // AWS URL is directly in userData[key] (presigned URL)
+                        const imageUrl = userData?.[key];
                         if (!imageUrl) return null;
                         return (
                           <div
@@ -454,32 +476,27 @@ export const UserDetailView = () => {
                         );
                       })}
 
-                      {userData?.images?.map((imgObj, i) => {
-                        const [fileName, imageUrl] = Object.entries(imgObj)[0];
-                        return (
-                          <div
-                            className="col-md-3 col-sm-6 text-center"
-                            key={i}
-                          >
-                            <p className="fw-bold">HeadShot</p>
-                            <div className="d-flex justify-content-center">
-                              <img
-                                src={imageUrl}
-                                alt={fileName}
-                                className="img-thumbnail shadow-sm"
-                                style={{
-                                  height: "150px",
-                                  width: "220px",
-                                  objectFit: "cover",
-                                  borderRadius: "10px",
-                                  cursor: "pointer",
-                                }}
-                                onClick={() => setSelectedImage(imageUrl)}
-                              />
-                            </div>
+                      {/* Headshot image - AWS URL is directly in userData.images */}
+                      {userData?.images && (
+                        <div className="col-md-3 col-sm-6 text-center">
+                          <p className="fw-bold">HeadShot</p>
+                          <div className="d-flex justify-content-center">
+                            <img
+                              src={userData.images}
+                              alt="Headshot"
+                              className="img-thumbnail shadow-sm"
+                              style={{
+                                height: "150px",
+                                width: "220px",
+                                objectFit: "cover",
+                                borderRadius: "10px",
+                                cursor: "pointer",
+                              }}
+                              onClick={() => setSelectedImage(userData.images)}
+                            />
                           </div>
-                        );
-                      })}
+                        </div>
+                      )}
                     </div>
                   </div>
 
