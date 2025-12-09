@@ -79,22 +79,69 @@ export const UserDetailView = () => {
     }
   };
 
+  // Shared resume preview utilities
+  const inferMimeType = (nameOrUrl) => {
+    if (!nameOrUrl) return null;
+    let lower = nameOrUrl.toLowerCase();
+    try {
+      const parsed = new URL(nameOrUrl);
+      lower = parsed.pathname.toLowerCase();
+    } catch {
+      lower = lower.split("?")[0].split("#")[0];
+    }
+    if (lower.endsWith(".pdf")) return "application/pdf";
+    if (lower.endsWith(".png")) return "image/png";
+    if (lower.endsWith(".jpg") || lower.endsWith(".jpeg"))
+      return "image/jpeg";
+    if (lower.endsWith(".docx"))
+      return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    if (lower.endsWith(".doc")) return "application/msword";
+    if (lower.endsWith(".rtf")) return "application/rtf";
+    if (lower.endsWith(".txt")) return "text/plain";
+    if (lower.endsWith(".html") || lower.endsWith(".htm")) return "text/html";
+    return null;
+  };
+
+  const previewableTypes = [
+    "application/pdf",
+    "image/png",
+    "image/jpeg",
+    "text/html",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/rtf",
+    "text/plain",
+  ];
+
   const handleFilePreview = (user) => {
     const { resume, file_type, file_name } = user;
 
-    if (!resume || !file_type || !file_name) {
+    if (!resume) {
       toast.warn("File data is not available for preview.");
       return;
+    }
+
+    const derivedMime =
+      file_type ||
+      inferMimeType(file_name) ||
+      inferMimeType(resume) ||
+      "application/pdf";
+
+    // Base64 payload size guard: skip if >5MB to avoid browser freeze
+    if (!resume.startsWith("http://") && !resume.startsWith("https://")) {
+      const padding = (resume.match(/=+$/) || [])[0]?.length || 0;
+      const base64Length = (resume.length * 3) / 4 - padding;
+      const maxBytes = 5 * 1024 * 1024;
+      if (base64Length > maxBytes) {
+        toast.warn("File is larger than 5MB and cannot be previewed.");
+        return;
+      }
     }
 
     // Check if resume is an AWS URL (starts with http/https)
     if (resume.startsWith("http://") || resume.startsWith("https://")) {
       // It's an AWS URL, open directly
-      if (
-        ["application/pdf", "image/png", "image/jpeg", "text/html"].includes(
-          file_type
-        )
-      ) {
+      if (previewableTypes.includes(derivedMime)) {
         window.open(resume, "_blank");
       } else {
         const a = document.createElement("a");
@@ -113,27 +160,25 @@ export const UserDetailView = () => {
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
         "docx",
       "application/msword": "doc",
+      "application/rtf": "rtf",
       "image/png": "png",
       "image/jpeg": "jpg",
       "text/html": "html",
+      "text/plain": "txt",
     };
 
-    const extension = mimeToExtMap[file_type.toLowerCase()] || "bin";
-    const cleanFileName = file_name.includes(".")
+    const extension = mimeToExtMap[derivedMime.toLowerCase()] || "bin";
+    const cleanFileName = file_name?.includes(".")
       ? file_name.split(".")[0]
-      : file_name;
+      : file_name || "download";
 
     const byteCharacters = atob(resume);
     const byteNumbers = Array.from(byteCharacters).map((c) => c.charCodeAt(0));
     const byteArray = new Uint8Array(byteNumbers);
-    const blob = new Blob([byteArray], { type: file_type });
+    const blob = new Blob([byteArray], { type: derivedMime });
     const blobUrl = URL.createObjectURL(blob);
 
-    if (
-      ["application/pdf", "image/png", "image/jpeg", "text/html"].includes(
-        file_type
-      )
-    ) {
+    if (previewableTypes.includes(derivedMime)) {
       window.open(blobUrl, "_blank");
     } else {
       const a = document.createElement("a");
