@@ -91,3 +91,82 @@
   gap: 1px;
   margin: 0;
 }
+
+/* Document upload responsive helpers */
+.doc-upload-card {
+  border: 1px solid #e9ecef;
+}
+
+.doc-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.doc-upload-btn {
+  width: 320px;
+  max-width: 100%;
+}
+
+.doc-upload-text {
+  min-width: 0;
+}
+
+@media (max-width: 992px) {
+  .doc-upload-row {
+    align-items: stretch;
+  }
+
+  .doc-upload-btn {
+    width: 100%;
+  }
+
+  .doc-upload-text {
+    width: 100%;
+  }
+}
+
+@media (max-width: 576px) {
+  .doc-upload-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .doc-upload-text .form-check {
+    margin-top: 6px;
+  }
+}
+
+/* Form wrapper spacing tweaks for small screens */
+.quote-form-wrapper {
+  width: 100%;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.quote-form {
+  width: 90vw !important;
+}
+
+@media (max-width: 768px) {
+  .quote-form {
+    width: 100vw !important;
+    max-width: none !important;
+    border-radius: 0;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .quote-form-wrapper {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 576px) {
+  .quote-form {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}

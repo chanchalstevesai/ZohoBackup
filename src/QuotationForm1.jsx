@@ -192,7 +192,7 @@ const QuotationForm1 = () => {
       return;
     }
 
-    const maxSizeInBytes = 50 * 1024 * 1024; // 50MB
+    const maxSizeInBytes = 70 * 1024 * 1024; // 70MB
     const allowedExtensions = /\.(mp4|mov|hevc)$/i;
 
     if (file.size > maxSizeInBytes) {
@@ -279,6 +279,12 @@ const QuotationForm1 = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const phoneDigitsOnly = formData.phone.replace(/\D/g, "");
+    if (!/^\d{10}$/.test(phoneDigitsOnly)) {
+      alert("Cell phone number must be exactly 10 digits.");
+      return;
+    }
 
     if (!formData.resume) {
       alert("Resume file is required.");
@@ -773,12 +779,12 @@ const QuotationForm1 = () => {
       )}
       <ToastContainer position="top-right" autoClose={3000} />
 
-      <div className="d-flex align-items-center justify-content-center min-vh-100 bg-light">
+      <div className="d-flex align-items-center justify-content-center min-vh-100 bg-light quote-form-wrapper">
         {!loading ? (
           <form
             onSubmit={handleSubmit}
-            className="py-5 px-4 shadow bg-white rounded"
-            style={{ width: "80vw", maxWidth: "1000px" }}
+            className="py-5 px-4 shadow bg-white rounded quote-form"
+            style={{ width: "80vw", maxWidth: "1000px" }}
           >
             <header className="mb-5">
               <a
@@ -812,7 +818,7 @@ const QuotationForm1 = () => {
               </div>
             </div>
 
-            <div className="card p-3 mb-4">
+          <div className="card p-3 mb-4 doc-upload-card">
               <h6 className="mb-1 fw-semibold">
                 Upload Your Resume / CV <span className="text-danger">*</span>
               </h6>
@@ -911,14 +917,14 @@ const QuotationForm1 = () => {
               ))}
 
               <div
-                className="d-flex flex-column gap-3 mt-2"
-                style={{ width: "100%" }}
+                className="d-flex flex-column gap-3 mt-2"
+                style={{ width: "100%" }}
               >
-                <div className="d-flex align-items-center gap-3">
+                <div className="doc-upload-row">
                   <button
                     ref={headshotRef}
                     type="button"
-                    className={`btn btn-light d-flex align-items-center ${
+                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${
                       fileUploadErrors.headshot
                         ? "border-danger"
                         : "border-danger"
@@ -931,14 +937,13 @@ const QuotationForm1 = () => {
                       boxShadow: fileUploadErrors.headshot
                         ? "0 0 0 0.2rem rgba(220, 53, 69, 0.25)"
                         : "none",
-                      width: "300px",
                     }}
                   >
                     <FaUpload className="me-2" />
                     Upload HeadShot Image <span className="text-danger">*</span>
                   </button>
 
-                  <div className="d-flex flex-column">
+                  <div className="d-flex flex-column doc-upload-text">
                     {formData.images && formData.images.length > 0 && (
                       <span
                         className="text-success"
@@ -958,11 +963,11 @@ const QuotationForm1 = () => {
                   </div>
                 </div>
 
-                <div className="d-flex align-items-center gap-3">
+                <div className="doc-upload-row">
                   <button
                     ref={securityLicenseRef}
                     type="button"
-                    className={`btn btn-light d-flex align-items-center ${
+                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${
                       fileUploadErrors.securityLicense
                         ? "border-danger"
                         : securityLicenseOptional
@@ -979,7 +984,6 @@ const QuotationForm1 = () => {
                       boxShadow: fileUploadErrors.securityLicense
                         ? "0 0 0 0.2rem rgba(220, 53, 69, 0.25)"
                         : "none",
-                      width: "300px",
                     }}
                   >
                     <FaUpload className="me-2" />
@@ -989,7 +993,7 @@ const QuotationForm1 = () => {
                     )}
                   </button>
 
-                  <div className="d-flex flex-column">
+                  <div className="d-flex flex-column doc-upload-text">
                     <div className="form-check mb-1">
                       <input
                         className="form-check-input"
@@ -1032,11 +1036,11 @@ const QuotationForm1 = () => {
                   </div>
                 </div>
 
-                <div className="d-flex align-items-center gap-3">
+                <div className="doc-upload-row">
                   <button
                     ref={driverLicenseRef}
                     type="button"
-                    className={`btn btn-light d-flex align-items-center ${
+                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${
                       fileUploadErrors.driverLicense
                         ? "border-danger"
                         : "border-danger"
@@ -1049,14 +1053,13 @@ const QuotationForm1 = () => {
                       boxShadow: fileUploadErrors.driverLicense
                         ? "0 0 0 0.2rem rgba(220, 53, 69, 0.25)"
                         : "none",
-                      width: "300px",
                     }}
                   >
                     <FaUpload className="me-2" />
                     Upload Driver License <span className="text-danger">*</span>
                   </button>
 
-                  <div className="d-flex flex-column">
+                  <div className="d-flex flex-column doc-upload-text">
                     {formData.driver_license &&
                       formData.driver_license.files.length > 0 && (
                         <span
@@ -1077,18 +1080,17 @@ const QuotationForm1 = () => {
                   </div>
                 </div>
 
-                <div className="d-flex align-items-center gap-3">
+                <div className="doc-upload-row">
                   <button
                     type="button"
-                    className="btn btn-light border d-flex align-items-center"
+                    className="btn btn-light border d-flex align-items-center doc-upload-btn"
                     onClick={() => refs.firewatch_certificate.current?.click()}
-                    style={{ width: "300px" }}
                   >
                     <FaUpload className="me-2" />
                     Upload Firewatch Certificate
                   </button>
 
-                  <div className="d-flex flex-column">
+                  <div className="d-flex flex-column doc-upload-text">
                     {formData.firewatch_certificate &&
                       formData.firewatch_certificate.files.length > 0 && (
                         <span
@@ -1110,11 +1112,11 @@ const QuotationForm1 = () => {
                   onChange={handleVideoChange}
                 />
 
-                <div className="d-flex align-items-center gap-3">
+                <div className="doc-upload-row">
                   <button
                     ref={verificationVideoRef}
                     type="button"
-                    className={`btn btn-light d-flex align-items-center ${
+                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${
                       fileUploadErrors.verificationVideo
                         ? "border-danger"
                         : "border-danger"
@@ -1127,14 +1129,13 @@ const QuotationForm1 = () => {
                       boxShadow: fileUploadErrors.verificationVideo
                         ? "0 0 0 0.2rem rgba(220, 53, 69, 0.25)"
                         : "none",
-                      width: "300px",
                     }}
                   >
                     <FaUpload className="me-2" />
                     Upload Verification Video <span className="text-danger">*</span>
                   </button>
 
-                  <div className="d-flex flex-column">
+                  <div className="d-flex flex-column doc-upload-text">
                     {formData.verificationVideo && (
                       <span
                         className="text-success"
@@ -1168,8 +1169,7 @@ const QuotationForm1 = () => {
                     <div className="card mt-3 p-4 bg-light border">
                       <div className="mb-2">
                         <p className="mb-3">
-                          Please record a video (15–30 seconds) wearing a black
-                          button-up or black 3-button polo shirt.
+                          Please record a front-facing video (15–30 seconds) while wearing a black button-up shirt or a black 3-button polo.
                         </p>
                         <p className="mb-2 fw-semibold">
                           In the video, you MUST:
@@ -1189,9 +1189,9 @@ const QuotationForm1 = () => {
                             Show your security license on camera and mention the
                             license type
                           </li>
-                          <li>Upload the video.</li>
+                          <li>Make sure the video is front-facing (camera directly facing you)</li>
                           <li>Upload the video in one of the allowed formats: MP4 or MOV</li>
-                          <li>The video should be less than 50MB</li>
+                          <li>The video should be less than 70MB</li>
                         </ul>
                       </div>
                     </div>
@@ -1372,6 +1372,9 @@ const QuotationForm1 = () => {
                         name="phone"
                         className="form-control border-danger"
                         value={formData.phone}
+                    inputMode="numeric"
+                    pattern="\d{10}"
+                    maxLength="10"
                         onChange={handleChange}
                         required
                       />
