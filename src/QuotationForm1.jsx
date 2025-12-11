@@ -162,26 +162,24 @@ const QuotationForm1 = () => {
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        alert("File is too large. Maximum size is 5MB.");
-        e.target.value = null;
-        setFormData((prev) => ({ ...prev, resume: null }));
-        return;
-      }
-      const allowedExtensions = /(\.doc|\.docx|\.rtf|\.pdf|\.txt|\.html)$/i;
-      if (!allowedExtensions.exec(file.name)) {
-        alert(
-          "Invalid file type. Allowed formats: DOC, DOCX, RTF, PDF, TXT, HTML."
-        );
-        e.target.value = null;
-        setFormData((prev) => ({ ...prev, resume: null }));
-        return;
-      }
-      setFormData((prev) => ({ ...prev, resume: file }));
-    } else {
-      setFormData((prev) => ({ ...prev, resume: null }));
-    }
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        alert("File is too large. Maximum size is 5MB.");
+        e.target.value = null;
+        setFormData((prev) => ({ ...prev, resume: null }));
+        return;
+      }
+      const allowedExtensions = /(\.doc|\.docx|\.pdf|\.txt)$/i;
+      if (!allowedExtensions.exec(file.name)) {
+        alert("Invalid file type. Allowed formats: DOC, DOCX, PDF, TXT.");
+        e.target.value = null;
+        setFormData((prev) => ({ ...prev, resume: null }));
+        return;
+      }
+      setFormData((prev) => ({ ...prev, resume: file }));
+    } else {
+      setFormData((prev) => ({ ...prev, resume: null }));
+    }
   };
 
   const handleVideoChange = (e) => {
@@ -823,9 +821,9 @@ const QuotationForm1 = () => {
                 Upload Your Resume / CV <span className="text-danger">*</span>
               </h6>
               <p className="text-muted mb-3" style={{ fontSize: "14px" }}>
-                Documents must be in one of the following formats:{" "}
-                <strong>DOC, DOCX, RTF, PDF</strong>, <strong>TXT</strong> and{" "}
-                <strong>HTML</strong> and less than <strong>5MB</strong>.
+                Documents must be in one of the following formats:{" "}
+                <strong>DOC, DOCX, PDF, TXT</strong> and less than{" "}
+                <strong>5MB</strong>.
                 {formData.resume && (
                   <span className="d-block text-success mt-1">
                     Selected: {formData.resume.name}
@@ -838,7 +836,7 @@ const QuotationForm1 = () => {
                 ref={resumeInputRef}
                 style={{ display: "none" }}
                 onChange={handleFileChange}
-                accept=".doc,.docx,.rtf,.pdf,.txt,.html"
+                accept=".doc,.docx,.pdf,.txt"
               />
 
               {showResumeError && (
