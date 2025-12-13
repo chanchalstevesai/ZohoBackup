@@ -5,7 +5,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
 import { submitForm } from "./Networking/APIs/ResgistrationFormApi";
-import { Delete_Not_Aprroved } from "./Networking/APIs/NWconfig";
+import { BaseURl } from "./Networking/APIs/NWconfig";
 import axiosInstance from "./Component/Interceptor";
 import Loader from "./Component/Loader";
 import { Country, State, City } from "country-state-city";
@@ -57,14 +57,17 @@ const loadHeicConverter = async () => {
 };
 
 const QuotationForm1 = () => {
-  const dispatch = useDispatch();
-  const resumeInputRef = useRef(null);
-  const fileInputRef = useRef(null);
-  const imageInputRef = useRef(null);
+  const dispatch = useDispatch();
+  const resumeInputRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const imageInputRef = useRef(null);
 
-  const [showModal, setShowModal] = useState(false);
-  const [showResumeError, setShowResumeError] = useState(false);
-  const [showDisclaimer, setShowDisclaimer] = useState(false);
+  // TEST FLAG: Set to true to simulate AWS upload errors for testing
+  const SIMULATE_AWS_UPLOAD_ERROR = false;
+
+  const [showModal, setShowModal] = useState(false);
+  const [showResumeError, setShowResumeError] = useState(false);
+  const [showDisclaimer, setShowDisclaimer] = useState(false);
   const [fileUploadErrors, setFileUploadErrors] = useState({
     headshot: false,
     securityLicense: false,
@@ -459,6 +462,7 @@ const QuotationForm1 = () => {
           firewatch_certificate_upload_url,
           headshot_image_upload_url,
           guard_id,
+          token,
         } = response.payload;
 
         // Helper function to get content type based on file extension
@@ -495,6 +499,13 @@ const QuotationForm1 = () => {
           }
 
           try {
+            // TEST: Simulate AWS upload error for testing
+            if (SIMULATE_AWS_UPLOAD_ERROR) {
+              throw new Error(
+                `[TEST ERROR] ${fileType} upload failed. Simulated error for testing purposes.`
+              );
+            }
+
             const contentType = getContentType(file.name, file.type);
 
             const uploadResponse = await fetch(uploadUrl, {
@@ -613,11 +624,15 @@ const QuotationForm1 = () => {
             );
 
             // Cleanup: delete guard record if uploads failed
-            if (guard_id) {
+            if (guard_id && token) {
               try {
-                await axiosInstance.delete(
-                  `${Delete_Not_Aprroved}/${guard_id}`
-                );
+                await fetch(`${BaseURl}/subcontractor/public-guard/${guard_id}?token=${token}`, {
+                  method: "DELETE",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({ token }),
+                });
               } catch (deleteErr) {
                 console.error("Cleanup delete error:", deleteErr);
               }
@@ -641,9 +656,15 @@ const QuotationForm1 = () => {
           toast.error("Error uploading documents. Please submit the form again.");
 
           // Cleanup: delete guard record if uploads failed
-          if (guard_id) {
+          if (guard_id && token) {
             try {
-              await axiosInstance.delete(`${Delete_Not_Aprroved}/${guard_id}`);
+              await fetch(`${BaseURl}/subcontractor/public-guard/${guard_id}?token=${token}`, {
+                method: "DELETE",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ token }),
+              });
             } catch (deleteErr) {
               console.error("Cleanup delete error:", deleteErr);
             }
