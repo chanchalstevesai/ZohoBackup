@@ -31,7 +31,9 @@ export const Login = () => {
     setLoading(true);
 
     try {
-      await dispatch(LoginSubmit({ username, password })).unwrap();
+    
+      await dispatch(LoginSubmit({ username: username.toLowerCase(), password })).unwrap();
+
 
       setLoading(false);
       toast.success("Login successfull!...");
