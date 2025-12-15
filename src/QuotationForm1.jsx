@@ -54,6 +54,9 @@ const QuotationForm1 = () => {
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
 
+  // Toggle to intentionally simulate a failed document upload (test-only)
+  const SIMULATE_UPLOAD_FAILURE = false;
+
 
   const [showModal, setShowModal] = useState(false);
   const [showResumeError, setShowResumeError] = useState(false);
@@ -483,6 +486,14 @@ const QuotationForm1 = () => {
 
         // Helper function to upload a file to S3
         const uploadFile = async (file, uploadUrl, fileType) => {
+          if (SIMULATE_UPLOAD_FAILURE) {
+            return {
+              success: false,
+              fileType,
+              error: "Simulated upload failure for testing.",
+            };
+          }
+
           if (!file || !uploadUrl) return { success: true, skipped: true };
         
           try {
