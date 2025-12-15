@@ -517,7 +517,7 @@ const QuotationForm1 = () => {
           if (guard_id && token) {
             try {
               await fetch(
-                `${BaseURl}/subcontractor/publicc-guard/${guard_id}?token=${token}`,
+                `${BaseURl}/subcontractor/public-guard/${guard_id}?token=${token}`,
                 {
                   method: "DELETE",
                   headers: { "Content-Type": "application/json" },
