@@ -1,12 +1,10 @@
 import React, { useState, useRef, useEffect } from "react";
 import logo from "../Images/logo.png";
 import { FaUpload } from "react-icons/fa";
-import { useNavigate, Link } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
 import { submitForm } from "./Networking/APIs/ResgistrationFormApi";
 import { BaseURl } from "./Networking/APIs/NWconfig";
-import axiosInstance from "./Component/Interceptor";
 import Loader from "./Component/Loader";
 import { Country, State, City } from "country-state-city";
 import { US_STATE_CITY_DATA } from "./Component/staticData";
@@ -50,20 +48,12 @@ const initialFormData = {
   firewatch_certificate: { files: [], previews: [], base64Map: {} },
 };
 
-// Lazy import helper so bundle only loads converter when needed
-const loadHeicConverter = async () => {
-  const mod = await import("heic2any");
-  return mod.default || mod;
-};
-
 const QuotationForm1 = () => {
   const dispatch = useDispatch();
   const resumeInputRef = useRef(null);
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
 
-  // TEST FLAG: Set to true to simulate AWS upload errors for testing
-  const SIMULATE_AWS_UPLOAD_ERROR = false;
 
   const [showModal, setShowModal] = useState(false);
   const [showResumeError, setShowResumeError] = useState(false);
@@ -193,8 +183,9 @@ const QuotationForm1 = () => {
       return;
     }
 
-    const maxSizeInBytes = 70 * 1024 * 1024; // 70MB
-    const allowedExtensions = /\.(mp4|mov|hevc)$/i;
+    const maxSizeInBytes = 50 * 1024 * 1024; // 50MB
+    const allowedExtensions = /\.(mp4|mov)$/i;
+
 
     if (file.size > maxSizeInBytes) {
       alert("Video is too large. Maximum size is 50MB.");
@@ -478,8 +469,6 @@ const QuotationForm1 = () => {
             jpg: "image/jpeg",
             jpeg: "image/jpeg",
             png: "image/png",
-            gif: "image/gif",
-            webp: "image/webp",
             // Document types
             pdf: "application/pdf",
             doc: "application/msword",
@@ -494,26 +483,20 @@ const QuotationForm1 = () => {
 
         // Helper function to upload a file to S3
         const uploadFile = async (file, uploadUrl, fileType) => {
-          if (!file || !uploadUrl) {
-            return { success: true, skipped: true };
-          }
-
+          if (!file || !uploadUrl) return { success: true, skipped: true };
+        
           try {
-            // TEST: Simulate AWS upload error for testing
-            if (SIMULATE_AWS_UPLOAD_ERROR) {
-              throw new Error(
-                `[TEST ERROR] ${fileType} upload failed. Simulated error for testing purposes.`
-              );
+            const headers = {};
+            // Only add Content-Type for video (to keep it working if needed)
+            if (fileType === "Verification Video") {
+              headers['Content-Type'] = getContentType(file.name, file.type);
             }
-
-            const contentType = getContentType(file.name, file.type);
-
+            // For images/resume: no Content-Type header → no preflight
+        
             const uploadResponse = await fetch(uploadUrl, {
               method: "PUT",
-              headers: {
-                "Content-Type": contentType,
-              },
               body: file,
+              headers: headers
             });
 
             if (!uploadResponse.ok) {
@@ -529,28 +512,33 @@ const QuotationForm1 = () => {
           }
         };
 
-        // Prepare all upload tasks
+        // Shared cleanup helper
+        const deleteGuardRecord = async () => {
+          if (guard_id && token) {
+            try {
+              await fetch(
+                `${BaseURl}/subcontractor/publicc-guard/${guard_id}?token=${token}`,
+                {
+                  method: "DELETE",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ token }),
+                }
+              );
+            } catch (deleteErr) {
+              console.error("Cleanup delete error:", deleteErr);
+            }
+          }
+        };
+
+        // -------- Upload all assets (docs + video) in parallel --------
         const uploadTasks = [];
 
-        // Video upload
-        if (formData.verificationVideo && video_upload_url) {
-          uploadTasks.push(
-            uploadFile(
-              formData.verificationVideo,
-              video_upload_url,
-              "Video"
-            )
-          );
-        }
-
-        // Resume upload
         if (formData.resume && resume_upload_url) {
           uploadTasks.push(
             uploadFile(formData.resume, resume_upload_url, "Resume")
           );
         }
 
-        // Headshot image upload
         if (
           formData.images &&
           formData.images.length > 0 &&
@@ -565,7 +553,6 @@ const QuotationForm1 = () => {
           );
         }
 
-        // Driver license upload
         if (
           formData.driver_license &&
           formData.driver_license.files.length > 0 &&
@@ -580,7 +567,6 @@ const QuotationForm1 = () => {
           );
         }
 
-        // Security guard license upload (optional)
         if (
           formData.security_guard_license &&
           formData.security_guard_license.files.length > 0 &&
@@ -595,7 +581,6 @@ const QuotationForm1 = () => {
           );
         }
 
-        // Firewatch certificate upload (optional)
         if (
           formData.firewatch_certificate &&
           formData.firewatch_certificate.files.length > 0 &&
@@ -610,66 +595,36 @@ const QuotationForm1 = () => {
           );
         }
 
-        // Execute all uploads in parallel
-        try {
-          const results = await Promise.all(uploadTasks);
-
-          const failedUploads = results.filter((r) => !r.success && !r.skipped);
-          const successfulUploads = results.filter((r) => r.success && !r.skipped);
-
-          if (failedUploads.length > 0) {
-            const failedTypes = failedUploads.map((r) => r.fileType).join(", ");
-            toast.error(
-              `Error uploading: ${failedTypes}. Please submit the form again.`
-            );
-
-            // Cleanup: delete guard record if uploads failed
-            if (guard_id && token) {
-              try {
-                await fetch(`${BaseURl}/subcontractor/public-guard/${guard_id}?token=${token}`, {
-                  method: "DELETE",
-                  headers: {
-                    "Content-Type": "application/json",
-                  },
-                  body: JSON.stringify({ token }),
-                });
-              } catch (deleteErr) {
-                console.error("Cleanup delete error:", deleteErr);
-              }
-            }
-          } else if (successfulUploads.length > 0) {
-            toast.success("All documents uploaded successfully!");
-            toast.success("Form submitted successfully!");
-            handleCancel();
-            setSelectedCountry("");
-            setSelectedState("");
-            setSelectedCity("");
-          } else {
-            toast.success("Form submitted successfully!");
-            handleCancel();
-            setSelectedCountry("");
-            setSelectedState("");
-            setSelectedCity("");
-          }
-        } catch (error) {
-          console.error("Upload error:", error);
-          toast.error("Error uploading documents. Please submit the form again.");
-
-          // Cleanup: delete guard record if uploads failed
-          if (guard_id && token) {
-            try {
-              await fetch(`${BaseURl}/subcontractor/public-guard/${guard_id}?token=${token}`, {
-                method: "DELETE",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ token }),
-              });
-            } catch (deleteErr) {
-              console.error("Cleanup delete error:", deleteErr);
-            }
-          }
+        if (formData.verificationVideo && video_upload_url) {
+          uploadTasks.push(
+            uploadFile(
+              formData.verificationVideo,
+              video_upload_url,
+              "Verification Video"
+            )
+          );
         }
+
+        const uploadResults = await Promise.all(uploadTasks);
+        const failedUploads = uploadResults.filter(
+          (r) => !r.success && !r.skipped
+        );
+
+        if (failedUploads.length > 0) {
+          const failedTypes = failedUploads.map((r) => r.fileType).join(", ");
+          toast.error(
+            `Error uploading: ${failedTypes}. Please submit the form again.`
+          );
+          await deleteGuardRecord();
+          return;
+        }
+
+        toast.success("All documents uploaded successfully!");
+        toast.success("Form submitted successfully!");
+        handleCancel();
+        setSelectedCountry("");
+        setSelectedState("");
+        setSelectedCity("");
       } else if (response.payload && response.payload.error) {
         // Error already surfaced via interceptor toast; avoid double toast here.
         console.error("Form submit error:", response.payload.error);
@@ -685,18 +640,18 @@ const QuotationForm1 = () => {
   const handleImageUpload = async (e, documentKey = "headshot_image") => {
     const files = Array.from(e.target.files);
     const maxSizeInBytes = 5 * 1024 * 1024;
-    const allowedExtensions = /\.(jpe?g|png|heic|heif)$/i;
+    const allowedExtensions = /\.jpg$/i;
 
     const filtered = files.filter((file) => {
       if (!allowedExtensions.test(file.name)) {
         alert(
-          `Invalid file type for ${file.name}. Allowed: JPG, JPEG, PNG, HEIC, HEIF.`
+          `Invalid file type for ${file.name}. Allowed format: JPG only. Please convert your image to .jpg and upload again.`
         );
         return false;
       }
       if (file.size > maxSizeInBytes) {
         alert(
-          `${file.name} exceeds the 5MB limit and was skipped. Please upload a smaller file.`
+          `${file.name} exceeds the 5MB limit. Please upload a smaller JPG file.`
         );
         return false;
       }
@@ -705,39 +660,7 @@ const QuotationForm1 = () => {
 
     if (filtered.length === 0) return;
 
-    // Convert HEIC to JPEG when needed
-    const processedFiles = [];
-    for (const file of filtered) {
-      if (/\.(heic|heif)$/i.test(file.name)) {
-        try {
-          const heic2any = await loadHeicConverter();
-          const convertedBlob = await heic2any({
-            blob: file,
-            toType: "image/jpeg",
-            quality: 0.9,
-          });
-          const normalizedBlob = Array.isArray(convertedBlob)
-            ? convertedBlob[0]
-            : convertedBlob;
-          const convertedFile = new File(
-            [normalizedBlob],
-            file.name.replace(/\.(heic|heif)$/i, ".jpg"),
-            { type: "image/jpeg" }
-          );
-          processedFiles.push(convertedFile);
-        } catch (err) {
-          console.error("HEIC conversion failed", err);
-          alert(
-            `Failed to convert HEIC file "${file.name}". Please try another file or use JPG/PNG.`
-          );
-        }
-      } else {
-        processedFiles.push(file);
-      }
-    }
-
-    if (processedFiles.length === 0) return;
-
+    const processedFiles = filtered;
     const previews = processedFiles.map((file) => URL.createObjectURL(file));
     const base64Images = {};
 
@@ -912,14 +835,14 @@ const QuotationForm1 = () => {
             <div className="card p-3 mb-4">
               <h6 className="mb-1 fw-semibold">
                 Documents & Credentials: (Please upload each of the documents /
-                images requested below if you have the certifications. Failing
+                images (jpg format only) requested below if you have the certifications. Failing
                 to do so may delay or deny processing of your application)
               </h6>
 
               <input
                 type="file"
                 ref={imageInputRef}
-                accept=".jpg,.jpeg,.png,.heic,.heif,image/heic,image/heif,image/jpeg,image/png"
+                accept=".jpg,image/jpeg"
                 style={{ display: "none" }}
                 onChange={(e) => handleImageUpload(e)}
               />
@@ -928,7 +851,7 @@ const QuotationForm1 = () => {
                 <input
                   key={key}
                   type="file"
-                  accept=".jpg,.jpeg,.png,.heic,.heif,image/heic,image/heif,image/jpeg,image/png"
+                  accept=".jpg,image/jpeg"
                   ref={ref}
                   style={{ display: "none" }}
                   onChange={(e) => handleImageUpload(e, key)}
@@ -1210,7 +1133,7 @@ const QuotationForm1 = () => {
                           </li>
                           <li>Make sure the video is front-facing (camera directly facing you)</li>
                           <li>Upload the video in one of the allowed formats: MP4 or MOV</li>
-                          <li>The video should be less than 70MB</li>
+                          <li>The video should be less than 50MB</li>
                         </ul>
                       </div>
                     </div>
