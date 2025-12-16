@@ -205,9 +205,8 @@ export const NotApprovedView = () => {
     setShowModal(true);
   };
 
-  const url = userData.resume;
-
   const getFileName = (url) => {
+    if (!url || typeof url !== "string") return "";
     const cleanUrl = url.split("?")[0];
     return cleanUrl.substring(cleanUrl.lastIndexOf("/") + 1);
   };
