@@ -4,10 +4,10 @@ import { FaUpload } from "react-icons/fa";
 import { toast, ToastContainer } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
 import { submitForm } from "./Networking/APIs/ResgistrationFormApi";
-import { BaseURl } from "./Networking/APIs/NWconfig";
 import Loader from "./Component/Loader";
 import { Country, State, City } from "country-state-city";
 import { US_STATE_CITY_DATA } from "./Component/staticData";
+import heic2any from "heic2any";
 import "./BasicForm.css";
 
 const initialFormData = {
@@ -54,9 +54,6 @@ const QuotationForm1 = () => {
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
 
-  // Toggle to intentionally simulate a failed document upload (test-only)
-  const SIMULATE_UPLOAD_FAILURE = false;
-
 
   const [showModal, setShowModal] = useState(false);
   const [showResumeError, setShowResumeError] = useState(false);
@@ -77,12 +74,11 @@ const QuotationForm1 = () => {
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
 
-  const [selectedCountry, setSelectedCountry] = useState("");
-  const [selectedCode, setSelectedCode] = useState("");
-  const [selectedState, setSelectedState] = useState("");
-  console.log(selectedState, "selectedState");
+  const [selectedCountry, setSelectedCountry] = useState("");
+  const [selectedCode, setSelectedCode] = useState("");
+  const [selectedState, setSelectedState] = useState("");
 
-  const [selectedCity, setSelectedCity] = useState("");
+  const [selectedCity, setSelectedCity] = useState("");
   const [cities, setCities] = useState([]);
   const [fastguardLoading, setFastguardLoading] = useState(false);
 
@@ -119,9 +115,47 @@ const QuotationForm1 = () => {
     setShowVideoInstructions(!showVideoInstructions);
   };
 
-  const { loading } = useSelector((state) => state.formSlice);
+  const { loading } = useSelector((state) => state.formSlice);
 
-  const [formData, setFormData] = useState(initialFormData);
+  const [formData, setFormData] = useState(initialFormData);
+
+  // Helper function to convert HEIC/HEIF to JPG
+  const convertHeicToJpg = async (file) => {
+    const fileExtension = file.name.toLowerCase().split('.').pop();
+    
+    // Only convert if it's HEIC or HEIF
+    if (fileExtension !== 'heic' && fileExtension !== 'heif') {
+      return file;
+    }
+
+    try {
+      // Convert HEIC/HEIF to JPG using heic2any
+      const convertedBlob = await heic2any({
+        blob: file,
+        toType: "image/jpeg",
+        quality: 0.92
+      });
+
+      // heic2any returns an array, get the first blob
+      const jpgBlob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+      
+      // Create a new filename with .jpg extension but keep original name
+      const originalName = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
+      const newFileName = `${originalName}.jpg`;
+      
+      // Create a new File object with the converted blob
+      const convertedFile = new File([jpgBlob], newFileName, {
+        type: "image/jpeg",
+        lastModified: Date.now()
+      });
+
+      return convertedFile;
+    } catch (error) {
+      console.error("Error converting HEIC/HEIF to JPG:", error);
+      toast.error("Failed to convert image. Please try again.");
+      throw error;
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -368,301 +402,125 @@ const QuotationForm1 = () => {
     const stateName =
       states.find((s) => s.isoCode === selectedState)?.isoCode || "";
 
-    const cityName = cities.find((c) => c.name === selectedCity)?.name || "";
-    console.log(stateName, "stateName");
+    const cityName = cities.find((c) => c.name === selectedCity)?.name || "";
 
-    const Data = {
-      email: formData.email,
-      first_name: formData.firstName,
-      last_name: formData.lastName,
-      street_address: formData.address,
-      city: cityName,
-      country: countryName,
-      state: stateName,
-      zip_code: formData.zipCode,
-      cell_phone: `${selectedCode}${formData.phone}`,
-      referral: formData.howHeard,
-      on_call: formData.onCallAcknowledge,
-      smartphone: formData.hasSmartphone,
-      job_alerts: formData.canRespondAlerts,
-      license: formData.hasSecurityLicense,
-      background: formData.canPassBackgroundCheck,
-      transport: formData.hasReliableTransport,
-      unarmed: formData.unarmed,
-      armed: formData.armed,
-      english_language: formData.english_language,
-      gender: formData.gender,
-      ethnicity: formData.race,
-      disability_status: formData.disabilityStatus,
-      full_name: formData.fullName,
-      privacy_consent: formData.privacyAccepted,
-      veteran_status: formData.veteranStatus,
-      expiration_date: formData.expiration_date,
-      license_number: formData.license_number,
-    };
+    const formPayload = new FormData();
 
-    // Add filename fields only if files exist
-    if (formData.verificationVideo) {
-      Data.video_filename = formData.verificationVideo.name;
-    }
+    // Append form data fields
+    formPayload.append("email", formData.email);
+    formPayload.append("first_name", formData.firstName);
+    formPayload.append("last_name", formData.lastName);
+    formPayload.append("street_address", formData.address);
+    formPayload.append("city", cityName);
+    formPayload.append("country", countryName);
+    formPayload.append("state", stateName);
+    formPayload.append("zip_code", formData.zipCode);
+    formPayload.append("cell_phone", `${selectedCode}${formData.phone}`);
+    formPayload.append("referral", formData.howHeard);
+    formPayload.append("on_call", formData.onCallAcknowledge);
+    formPayload.append("smartphone", formData.hasSmartphone);
+    formPayload.append("job_alerts", formData.canRespondAlerts);
+    formPayload.append("license", formData.hasSecurityLicense);
+    formPayload.append("background", formData.canPassBackgroundCheck);
+    formPayload.append("transport", formData.hasReliableTransport);
+    formPayload.append("unarmed", formData.unarmed);
+    formPayload.append("armed", formData.armed);
+    formPayload.append("english_language", formData.english_language);
+    formPayload.append("gender", formData.gender);
+    formPayload.append("ethnicity", formData.race);
+    formPayload.append("disability_status", formData.disabilityStatus);
+    formPayload.append("full_name", formData.fullName);
+    formPayload.append("privacy_consent", formData.privacyAccepted);
+    formPayload.append("veteran_status", formData.veteranStatus);
+    formPayload.append("expiration_date", formData.expiration_date);
+    formPayload.append("license_number", formData.license_number);
 
+    // Append files directly to FormData
     if (formData.resume) {
-      Data.resume_filename = formData.resume.name;
+      formPayload.append("resume", formData.resume);
     }
 
     if (formData.images && formData.images.length > 0) {
-      Data.headshot_image_filename = formData.images[0].name;
+      formPayload.append("headshot_image", formData.images[0]);
     }
 
-    if (formData.driver_license && formData.driver_license.files.length > 0) {
-      Data.driver_license_filename = formData.driver_license.files[0].name;
+    if (formData.verificationVideo) {
+      formPayload.append("verification_video", formData.verificationVideo);
     }
 
-    // Optional fields - only add if files exist
+    if (
+      formData.driver_license &&
+      formData.driver_license.files.length > 0
+    ) {
+      formPayload.append("driver_license", formData.driver_license.files[0]);
+    }
+
     if (
       formData.security_guard_license &&
       formData.security_guard_license.files.length > 0
     ) {
-      Data.security_guard_license_filename =
-        formData.security_guard_license.files[0].name;
+      formPayload.append(
+        "security_guard_license",
+        formData.security_guard_license.files[0]
+      );
     }
 
     if (
       formData.firewatch_certificate &&
       formData.firewatch_certificate.files.length > 0
     ) {
-      Data.firewatch_certificate_filename =
-        formData.firewatch_certificate.files[0].name;
+      formPayload.append(
+        "firewatch_certificate",
+        formData.firewatch_certificate.files[0]
+      );
     }
 
-    const formPayload = new FormData();
+    try {
+      setFastguardLoading(true);
+      const response = await dispatch(submitForm(formPayload));
 
-    for (const key in Data) {
-      if (Data[key] !== undefined && Data[key] !== null) {
-        formPayload.append(key, Data[key]);
-      }
-    }
+      const payload = response.payload || {};
+      const status = response.meta?.requestStatus;
 
-    try {
-      setFastguardLoading(true);
-      const response = await dispatch(submitForm(formPayload));
-
-      if (response.payload && response.payload.msg === "data inserted") {
-        const {
-          video_upload_url,
-          resume_upload_url,
-          security_guard_license_upload_url,
-          driver_license_upload_url,
-          firewatch_certificate_upload_url,
-          headshot_image_upload_url,
-          guard_id,
-          token,
-        } = response.payload;
-
-        // Helper function to get content type based on file extension
-        const getContentType = (filename, defaultType) => {
-          const ext = filename.toLowerCase().split(".").pop();
-          const contentTypeMap = {
-            // Video types
-            mp4: "video/mp4",
-            mov: "video/quicktime",
-            hevc: "video/mp4",
-            m4v: "video/x-m4v",
-            // Image types
-            jpg: "image/jpeg",
-            jpeg: "image/jpeg",
-            png: "image/png",
-            // Document types
-            pdf: "application/pdf",
-            doc: "application/msword",
-            docx:
-              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            rtf: "application/rtf",
-            txt: "text/plain",
-            html: "text/html",
-          };
-          return contentTypeMap[ext] || defaultType || "application/octet-stream";
-        };
-
-        // Helper function to upload a file to S3
-        const uploadFile = async (file, uploadUrl, fileType) => {
-          if (SIMULATE_UPLOAD_FAILURE) {
-            return {
-              success: false,
-              fileType,
-              error: "Simulated upload failure for testing.",
-            };
-          }
-
-          if (!file || !uploadUrl) return { success: true, skipped: true };
-        
-          try {
-            const headers = {};
-            // Only add Content-Type for video (to keep it working if needed)
-            if (fileType === "Verification Video") {
-              headers['Content-Type'] = getContentType(file.name, file.type);
-            }
-            // For images/resume: no Content-Type header → no preflight
-        
-            const uploadResponse = await fetch(uploadUrl, {
-              method: "PUT",
-              body: file,
-              headers: headers
-            });
-
-            if (!uploadResponse.ok) {
-              throw new Error(
-                `${fileType} upload failed. Status: ${uploadResponse.status}`
-              );
-            }
-
-            return { success: true, fileType };
-          } catch (error) {
-            console.error(`${fileType} upload error:`, error);
-            return { success: false, fileType, error: error.message };
-          }
-        };
-
-        // Shared cleanup helper
-        const deleteGuardRecord = async () => {
-          if (guard_id && token) {
-            try {
-              await fetch(
-                `${BaseURl}/subcontractor/public-guard/${guard_id}?token=${token}`,
-                {
-                  method: "DELETE",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ token }),
-                }
-              );
-            } catch (deleteErr) {
-              console.error("Cleanup delete error:", deleteErr);
-            }
-          }
-        };
-
-        // -------- Upload all assets (docs + video) in parallel --------
-        const uploadTasks = [];
-
-        if (formData.resume && resume_upload_url) {
-          uploadTasks.push(
-            uploadFile(formData.resume, resume_upload_url, "Resume")
-          );
-        }
-
-        if (
-          formData.images &&
-          formData.images.length > 0 &&
-          headshot_image_upload_url
-        ) {
-          uploadTasks.push(
-            uploadFile(
-              formData.images[0],
-              headshot_image_upload_url,
-              "Headshot Image"
-            )
-          );
-        }
-
-        if (
-          formData.driver_license &&
-          formData.driver_license.files.length > 0 &&
-          driver_license_upload_url
-        ) {
-          uploadTasks.push(
-            uploadFile(
-              formData.driver_license.files[0],
-              driver_license_upload_url,
-              "Driver License"
-            )
-          );
-        }
-
-        if (
-          formData.security_guard_license &&
-          formData.security_guard_license.files.length > 0 &&
-          security_guard_license_upload_url
-        ) {
-          uploadTasks.push(
-            uploadFile(
-              formData.security_guard_license.files[0],
-              security_guard_license_upload_url,
-              "Security Guard License"
-            )
-          );
-        }
-
-        if (
-          formData.firewatch_certificate &&
-          formData.firewatch_certificate.files.length > 0 &&
-          firewatch_certificate_upload_url
-        ) {
-          uploadTasks.push(
-            uploadFile(
-              formData.firewatch_certificate.files[0],
-              firewatch_certificate_upload_url,
-              "Firewatch Certificate"
-            )
-          );
-        }
-
-        if (formData.verificationVideo && video_upload_url) {
-          uploadTasks.push(
-            uploadFile(
-              formData.verificationVideo,
-              video_upload_url,
-              "Verification Video"
-            )
-          );
-        }
-
-        const uploadResults = await Promise.all(uploadTasks);
-        const failedUploads = uploadResults.filter(
-          (r) => !r.success && !r.skipped
-        );
-
-        if (failedUploads.length > 0) {
-          const failedTypes = failedUploads.map((r) => r.fileType).join(", ");
-          toast.error(
-            `Error uploading: ${failedTypes}. Please submit the form again.`
-          );
-          await deleteGuardRecord();
-          return;
-        }
-
-        toast.success("All documents uploaded successfully!");
-        toast.success("Form submitted successfully!");
+      if (status === "fulfilled") {
+        // Success from backend
+        toast.success(payload.msg || "Form submitted successfully!");
         handleCancel();
         setSelectedCountry("");
         setSelectedState("");
         setSelectedCity("");
-      } else if (response.payload && response.payload.error) {
-        // Error already surfaced via interceptor toast; avoid double toast here.
-        console.error("Form submit error:", response.payload.error);
+      } else {
+        // Rejected or unexpected
+        const errorMessage =
+          typeof payload === "string"
+            ? payload
+            : payload.error || "Failed to submit form. Please try again.";
+        console.error("Form submit error:", errorMessage);
+        toast.error(errorMessage);
       }
-    } catch (error) {
-      console.error("Submission error:", error);
-      toast.error("An error occurred while submitting the form.");
-    } finally {
-      setFastguardLoading(false);
-    }
+    } catch (error) {
+      console.error("Submission error:", error);
+      toast.error("An error occurred while submitting the form.");
+    } finally {
+      setFastguardLoading(false);
+    }
   };
 
   const handleImageUpload = async (e, documentKey = "headshot_image") => {
     const files = Array.from(e.target.files);
     const maxSizeInBytes = 5 * 1024 * 1024;
-    const allowedExtensions = /\.jpg$/i;
+    const allowedExtensions = /\.(jpg|jpeg|png|heic|heif)$/i;
 
     const filtered = files.filter((file) => {
       if (!allowedExtensions.test(file.name)) {
         alert(
-          `Invalid file type for ${file.name}. Allowed format: JPG only. Please convert your image to .jpg and upload again.`
+          `Invalid file type for ${file.name}. Allowed formats: JPG, JPEG, PNG, HEIC, HEIF. Please convert your image to one of these formats and upload again.`
         );
         return false;
       }
       if (file.size > maxSizeInBytes) {
         alert(
-          `${file.name} exceeds the 5MB limit. Please upload a smaller JPG file.`
+          `${file.name} exceeds the 5MB limit. Please upload a smaller image file.`
         );
         return false;
       }
@@ -671,16 +529,30 @@ const QuotationForm1 = () => {
 
     if (filtered.length === 0) return;
 
-    const processedFiles = filtered;
+    // Convert HEIC/HEIF files to JPG
+    const convertedFiles = await Promise.all(
+      filtered.map(async (file) => {
+        const converted = await convertHeicToJpg(file);
+        return {
+          originalFile: file, // Keep original for display
+          convertedFile: converted, // Use converted for upload
+          originalName: file.name // Keep original filename for display
+        };
+      })
+    );
+
+    // Use converted files for previews and storage
+    const processedFiles = convertedFiles.map(item => item.convertedFile);
     const previews = processedFiles.map((file) => URL.createObjectURL(file));
     const base64Images = {};
 
     await Promise.all(
-      processedFiles.map((file) => {
+      processedFiles.map((file, index) => {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onloadend = () => {
-            base64Images[file.name] = reader.result;
+            // Use original filename as key for display
+            base64Images[convertedFiles[index].originalName] = reader.result;
             resolve();
           };
           reader.onerror = reject;
@@ -692,9 +564,11 @@ const QuotationForm1 = () => {
     if (documentKey === "headshot_image") {
       setFormData((prev) => ({
         ...prev,
-        images: processedFiles,
+        images: processedFiles, // Store converted JPG files
         imagePreviews: previews,
         imageBase64Map: base64Images,
+        // Store original filenames for display
+        originalImageNames: convertedFiles.map(item => item.originalName),
       }));
 
       setFileUploadErrors((prev) => ({ ...prev, headshot: false }));
@@ -702,9 +576,11 @@ const QuotationForm1 = () => {
       setFormData((prev) => ({
         ...prev,
         [documentKey]: {
-          files: processedFiles,
+          files: processedFiles, // Store converted JPG files
           previews,
           base64Map: base64Images,
+          // Store original filenames for display
+          originalNames: convertedFiles.map(item => item.originalName),
         },
       }));
 
@@ -843,31 +719,31 @@ const QuotationForm1 = () => {
               </div>
             </div>
 
-            <div className="card p-3 mb-4">
-              <h6 className="mb-1 fw-semibold">
-                Documents & Credentials: (Please upload each of the documents /
-                images (jpg format only) requested below if you have the certifications. Failing
-                to do so may delay or deny processing of your application)
-              </h6>
+            <div className="card p-3 mb-4">
+              <h6 className="mb-1 fw-semibold">
+                Documents & Credentials: (Please upload each of the documents /
+                images (JPG, JPEG, PNG, HEIC, HEIF formats) requested below if you have the certifications. Failing
+                to do so may delay or deny processing of your application)
+              </h6>
 
-              <input
-                type="file"
-                ref={imageInputRef}
-                accept=".jpg,image/jpeg"
-                style={{ display: "none" }}
-                onChange={(e) => handleImageUpload(e)}
-              />
+              <input
+                type="file"
+                ref={imageInputRef}
+                accept=".jpg,.jpeg,.png,.heic,.heif,image/jpeg,image/png,image/heic,image/heif"
+                style={{ display: "none" }}
+                onChange={(e) => handleImageUpload(e)}
+              />
 
-              {Object.entries(refs).map(([key, ref]) => (
-                <input
-                  key={key}
-                  type="file"
-                  accept=".jpg,image/jpeg"
-                  ref={ref}
-                  style={{ display: "none" }}
-                  onChange={(e) => handleImageUpload(e, key)}
-                />
-              ))}
+              {Object.entries(refs).map(([key, ref]) => (
+                <input
+                  key={key}
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.heic,.heif,image/jpeg,image/png,image/heic,image/heif"
+                  ref={ref}
+                  style={{ display: "none" }}
+                  onChange={(e) => handleImageUpload(e, key)}
+                />
+              ))}
 
               <div
                 className="d-flex flex-column gap-3 mt-2"
@@ -897,14 +773,16 @@ const QuotationForm1 = () => {
                   </button>
 
                   <div className="d-flex flex-column doc-upload-text">
-                    {formData.images && formData.images.length > 0 && (
-                      <span
-                        className="text-success"
-                        style={{ fontSize: "12px" }}
-                      >
-                        Selected: {formData.images[0].name}
-                      </span>
-                    )}
+                    {formData.images && formData.images.length > 0 && (
+                      <span
+                        className="text-success"
+                        style={{ fontSize: "12px" }}
+                      >
+                        Selected: {formData.originalImageNames && formData.originalImageNames[0] 
+                          ? formData.originalImageNames[0] 
+                          : formData.images[0].name}
+                      </span>
+                    )}
                     {fileUploadErrors.headshot && (
                       <span
                         className="text-danger"
@@ -966,16 +844,18 @@ const QuotationForm1 = () => {
                       </label>
                     </div>
 
-                    {formData.security_guard_license &&
-                      formData.security_guard_license.files.length > 0 && (
-                        <span
-                          className="text-success"
-                          style={{ fontSize: "12px" }}
-                        >
-                          Selected:{" "}
-                          {formData.security_guard_license.files[0].name}
-                        </span>
-                      )}
+                    {formData.security_guard_license &&
+                      formData.security_guard_license.files.length > 0 && (
+                        <span
+                          className="text-success"
+                          style={{ fontSize: "12px" }}
+                        >
+                          Selected:{" "}
+                          {formData.security_guard_license.originalNames && formData.security_guard_license.originalNames[0]
+                            ? formData.security_guard_license.originalNames[0]
+                            : formData.security_guard_license.files[0].name}
+                        </span>
+                      )}
 
                     {fileUploadErrors.securityLicense &&
                       !securityLicenseOptional && (
@@ -1013,15 +893,17 @@ const QuotationForm1 = () => {
                   </button>
 
                   <div className="d-flex flex-column doc-upload-text">
-                    {formData.driver_license &&
-                      formData.driver_license.files.length > 0 && (
-                        <span
-                          className="text-success"
-                          style={{ fontSize: "12px" }}
-                        >
-                          Selected: {formData.driver_license.files[0].name}
-                        </span>
-                      )}
+                    {formData.driver_license &&
+                      formData.driver_license.files.length > 0 && (
+                        <span
+                          className="text-success"
+                          style={{ fontSize: "12px" }}
+                        >
+                          Selected: {formData.driver_license.originalNames && formData.driver_license.originalNames[0]
+                            ? formData.driver_license.originalNames[0]
+                            : formData.driver_license.files[0].name}
+                        </span>
+                      )}
                     {fileUploadErrors.driverLicense && (
                       <span
                         className="text-danger"
@@ -1044,16 +926,18 @@ const QuotationForm1 = () => {
                   </button>
 
                   <div className="d-flex flex-column doc-upload-text">
-                    {formData.firewatch_certificate &&
-                      formData.firewatch_certificate.files.length > 0 && (
-                        <span
-                          className="text-success"
-                          style={{ fontSize: "12px" }}
-                        >
-                          Selected:{" "}
-                          {formData.firewatch_certificate.files[0].name}
-                        </span>
-                      )}
+                    {formData.firewatch_certificate &&
+                      formData.firewatch_certificate.files.length > 0 && (
+                        <span
+                          className="text-success"
+                          style={{ fontSize: "12px" }}
+                        >
+                          Selected:{" "}
+                          {formData.firewatch_certificate.originalNames && formData.firewatch_certificate.originalNames[0]
+                            ? formData.firewatch_certificate.originalNames[0]
+                            : formData.firewatch_certificate.files[0].name}
+                        </span>
+                      )}
                   </div>
                 </div>
 

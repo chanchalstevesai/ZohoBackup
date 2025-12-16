@@ -91,8 +91,7 @@ export const UserDetailView = () => {
     }
     if (lower.endsWith(".pdf")) return "application/pdf";
     if (lower.endsWith(".png")) return "image/png";
-    if (lower.endsWith(".jpg") || lower.endsWith(".jpeg"))
-      return "image/jpeg";
+    if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
     if (lower.endsWith(".docx"))
       return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
     if (lower.endsWith(".doc")) return "application/msword";
@@ -276,6 +275,12 @@ export const UserDetailView = () => {
     }
   };
 
+  const url = userData.resume;
+  const getFileName = (url) => {
+    const cleanUrl = url.split("?")[0];
+    return cleanUrl.substring(cleanUrl.lastIndexOf("/") + 1);
+  };
+
   const handleBackToDashboard = () => {
     actions.setReturningFromDetail(true);
     navigate("/dashboard");
@@ -418,8 +423,9 @@ export const UserDetailView = () => {
                       <div className="col-md-4">
                         <strong>On Call:</strong>{" "}
                         <span
-                          className={`badge ${userData.on_call ? "bg-success" : "bg-secondary"
-                            }`}
+                          className={`badge ${
+                            userData.on_call ? "bg-success" : "bg-secondary"
+                          }`}
                         >
                           {userData.on_call ? "Yes" : "No"}
                         </span>
@@ -427,8 +433,9 @@ export const UserDetailView = () => {
                       <div className="col-md-4">
                         <strong>Job Alerts:</strong>{" "}
                         <span
-                          className={`badge ${userData.job_alerts ? "bg-success" : "bg-secondary"
-                            }`}
+                          className={`badge ${
+                            userData.job_alerts ? "bg-success" : "bg-secondary"
+                          }`}
                         >
                           {userData.job_alerts ? "Yes" : "No"}
                         </span>
@@ -447,10 +454,11 @@ export const UserDetailView = () => {
                       <div className="col-md-4">
                         <strong>Privacy Consent:</strong>{" "}
                         <span
-                          className={`badge ${userData.privacy_consent
+                          className={`badge ${
+                            userData.privacy_consent
                               ? "bg-success"
                               : "bg-danger"
-                            }`}
+                          }`}
                         >
                           {userData.privacy_consent ? "Yes" : "No"}
                         </span>
@@ -469,8 +477,8 @@ export const UserDetailView = () => {
                         <strong>Expiration Date:</strong>{" "}
                         {userData.expiration_date
                           ? new Date(userData.expiration_date)
-                            ?.toISOString()
-                            .split("T")[0]
+                              ?.toISOString()
+                              .split("T")[0]
                           : "N/A"}
                       </div>
                       <div className="col-md-4">
@@ -645,8 +653,10 @@ export const UserDetailView = () => {
                       <div className="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
                         <div>
                           <i className="bi bi-file-earmark-text me-2"></i>
-                          {userData.file_name || "No resume uploaded"}
+                          {getFileName(userData?.resume) ||
+                            "No resume uploaded"}
                         </div>
+
                         {userData.resume && (
                           <button
                             className="btn btn-outline-primary btn-sm"
@@ -685,10 +695,10 @@ export const UserDetailView = () => {
                     <i className="bi bi-clock-history me-1"></i>
                     <strong>Form submit on</strong>:
                     {userData.guard_form_submit_on &&
-                      !isNaN(new Date(userData.guard_form_submit_on).getTime())
+                    !isNaN(new Date(userData.guard_form_submit_on).getTime())
                       ? new Date(
-                        userData.guard_form_submit_on
-                      ).toLocaleDateString("en-US")
+                          userData.guard_form_submit_on
+                        ).toLocaleDateString("en-US")
                       : "-"}
                   </div>
                 </div>

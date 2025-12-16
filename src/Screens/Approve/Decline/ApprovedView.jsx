@@ -122,8 +122,7 @@ export const ApprovedView = () => {
     }
     if (lower.endsWith(".pdf")) return "application/pdf";
     if (lower.endsWith(".png")) return "image/png";
-    if (lower.endsWith(".jpg") || lower.endsWith(".jpeg"))
-      return "image/jpeg";
+    if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
     if (lower.endsWith(".docx"))
       return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
     if (lower.endsWith(".doc")) return "application/msword";
@@ -243,6 +242,13 @@ export const ApprovedView = () => {
 
     const url = `https://crm.zoho.com/crm/org677245190/tab/Vendors/${idStr}`;
     window.open(url, "_blank");
+  };
+
+  const url = userData.resume;
+
+  const getFileName = (url) => {
+    const cleanUrl = url.split("?")[0];
+    return cleanUrl.substring(cleanUrl.lastIndexOf("/") + 1);
   };
 
   return (
@@ -412,8 +418,9 @@ export const ApprovedView = () => {
                     <div className="col-md-4">
                       <strong>On Call:</strong>{" "}
                       <span
-                        className={`badge ${userData.on_call ? "bg-success" : "bg-secondary"
-                          }`}
+                        className={`badge ${
+                          userData.on_call ? "bg-success" : "bg-secondary"
+                        }`}
                       >
                         {userData.on_call}
                       </span>
@@ -421,8 +428,9 @@ export const ApprovedView = () => {
                     <div className="col-md-4">
                       <strong>Job Alerts:</strong>{" "}
                       <span
-                        className={`badge ${userData.job_alerts ? "bg-success" : "bg-secondary"
-                          }`}
+                        className={`badge ${
+                          userData.job_alerts ? "bg-success" : "bg-secondary"
+                        }`}
                       >
                         {userData.job_alerts}
                       </span>
@@ -439,8 +447,9 @@ export const ApprovedView = () => {
                     <div className="col-md-4">
                       <strong>Privacy Consent:</strong>{" "}
                       <span
-                        className={`badge ${userData.privacy_consent ? "bg-success" : "bg-danger"
-                          }`}
+                        className={`badge ${
+                          userData.privacy_consent ? "bg-success" : "bg-danger"
+                        }`}
                       >
                         {userData.privacy_consent ? "Yes" : "No"}
                       </span>
@@ -458,15 +467,15 @@ export const ApprovedView = () => {
                       <strong>Expiration Date:</strong>{" "}
                       {userData?.expiration_date
                         ? (() => {
-                          const date = new Date(userData.expiration_date);
-                          const month = String(date.getMonth() + 1).padStart(
-                            2,
-                            "0"
-                          );
-                          const day = String(date.getDate()).padStart(2, "0");
-                          const year = String(date.getFullYear()).slice(-2);
-                          return `${month}/${day}/${year}`;
-                        })()
+                            const date = new Date(userData.expiration_date);
+                            const month = String(date.getMonth() + 1).padStart(
+                              2,
+                              "0"
+                            );
+                            const day = String(date.getDate()).padStart(2, "0");
+                            const year = String(date.getFullYear()).slice(-2);
+                            return `${month}/${day}/${year}`;
+                          })()
                         : "N/A"}
                     </div>
 
@@ -532,9 +541,9 @@ export const ApprovedView = () => {
                               width: "220px",
                               objectFit: "cover",
                               borderRadius: "10px",
-                            cursor: "pointer",
+                              cursor: "pointer",
                             }}
-                          onClick={() => setSelectedImage(userData.images)}
+                            onClick={() => setSelectedImage(userData.images)}
                           />
                         </div>
                       </div>
@@ -696,8 +705,8 @@ export const ApprovedView = () => {
                                   transition: "transform 0.3s ease",
                                 }}
                                 onMouseOver={(e) =>
-                                (e.currentTarget.style.transform =
-                                  "scale(1.05)")
+                                  (e.currentTarget.style.transform =
+                                    "scale(1.05)")
                                 }
                                 onMouseOut={(e) =>
                                   (e.currentTarget.style.transform = "scale(1)")
@@ -783,8 +792,9 @@ export const ApprovedView = () => {
                     <div className="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
                       <div>
                         <i className="bi bi-file-earmark-text me-2"></i>
-                        {userData.file_name || "No resume uploaded"}
+                        {getFileName(userData?.resume) || "No resume uploaded"}
                       </div>
+
                       {userData.resume && (
                         <button
                           className="btn btn-outline-primary btn-sm"
@@ -806,10 +816,10 @@ export const ApprovedView = () => {
                   <i className="bi bi-clock-history me-1"></i>
                   <strong>Form submit on</strong>:{" "}
                   {userData.guard_form_submit_on &&
-                    !isNaN(new Date(userData.guard_form_submit_on).getTime())
+                  !isNaN(new Date(userData.guard_form_submit_on).getTime())
                     ? new Date(
-                      userData.guard_form_submit_on
-                    ).toLocaleDateString("US")
+                        userData.guard_form_submit_on
+                      ).toLocaleDateString("US")
                     : "-"}
                 </div>
                 {showBadgeModal && (

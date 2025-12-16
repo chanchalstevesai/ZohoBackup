@@ -56,7 +56,7 @@ const AppRoutes = () => {
 
   return (
     <Routes>
-      <Route path="/" element={<BasicForm />} />
+      <Route path="/" element={<BasicForm/>} />
       <Route path="/subcontractor" element={<QuotationForm1 />} />
 
       <Route

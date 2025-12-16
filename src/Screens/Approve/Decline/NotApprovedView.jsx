@@ -100,8 +100,7 @@ export const NotApprovedView = () => {
     }
     if (lower.endsWith(".pdf")) return "application/pdf";
     if (lower.endsWith(".png")) return "image/png";
-    if (lower.endsWith(".jpg") || lower.endsWith(".jpeg"))
-      return "image/jpeg";
+    if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
     if (lower.endsWith(".docx"))
       return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
     if (lower.endsWith(".doc")) return "application/msword";
@@ -206,9 +205,16 @@ export const NotApprovedView = () => {
     setShowModal(true);
   };
 
+  const url = userData.resume;
+
+  const getFileName = (url) => {
+    const cleanUrl = url.split("?")[0];
+    return cleanUrl.substring(cleanUrl.lastIndexOf("/") + 1);
+  };
+
   return (
     <div>
-      {userData && userData.file_name ? (
+      {userData ? (
         <div
           className="col-md-12 d-flex justify-content-center"
           style={{
@@ -221,53 +227,52 @@ export const NotApprovedView = () => {
             className="col-md-8 mx-2 card shadow"
             style={{ borderRadius: "12px" }}
           >
-
             {/* Large Watermark Overlay */}
             <div
-                style={{
-                  position: "absolute",
-                  top: "50%",
-                  left: "50%",
-                  transform: "translate(-50%, -50%) rotate(-30deg)",
-                  zIndex: 1,
-                  pointerEvents: "none",
-                  opacity: 0.2,
-                }}
-              >
-                <img
-                  src="/disqualify.png"
-                  alt="Approved Watermark"
-                  style={{
-                    width: "400px",
-                    maxWidth: "80vw",
-                    height: "auto",
-                  }}
-                />
-              </div>
-
-              <div
-                className="shadow-sm"
-                style={{
-                  borderRadius: "12px",
-                  background: "#fffef9",
-                  overflow: "hidden",
-                  position: "relative",
-                  zIndex: 2,
-                }}
-              >
-            <div
-              className="card-header d-flex justify-content-between align-items-center"
               style={{
-                backgroundColor: "#d4a52e",
-                borderTopLeftRadius: "12px",
-                borderTopRightRadius: "12px",
-                fontSize: "20px",
-                padding: "15px",
+                position: "absolute",
+                top: "50%",
+                left: "50%",
+                transform: "translate(-50%, -50%) rotate(-30deg)",
+                zIndex: 1,
+                pointerEvents: "none",
+                opacity: 0.2,
               }}
             >
-              <div className="text-black fw-bold">GUARD DETAILS</div>
+              <img
+                src="/disqualify.png"
+                alt="Approved Watermark"
+                style={{
+                  width: "400px",
+                  maxWidth: "80vw",
+                  height: "auto",
+                }}
+              />
+            </div>
 
-              {/* <div className="d-flex align-items-center">
+            <div
+              className="shadow-sm"
+              style={{
+                borderRadius: "12px",
+                background: "#fffef9",
+                overflow: "hidden",
+                position: "relative",
+                zIndex: 2,
+              }}
+            >
+              <div
+                className="card-header d-flex justify-content-between align-items-center"
+                style={{
+                  backgroundColor: "#d4a52e",
+                  borderTopLeftRadius: "12px",
+                  borderTopRightRadius: "12px",
+                  fontSize: "20px",
+                  padding: "15px",
+                }}
+              >
+                <div className="text-black fw-bold">GUARD DETAILS</div>
+
+                {/* <div className="d-flex align-items-center">
                 <div className="text-danger fw-bold">NOT APPROVED</div>
                 <img
                   src="https://cdn-icons-png.flaticon.com/512/1828/1828665.png"
@@ -276,7 +281,7 @@ export const NotApprovedView = () => {
                 />
               </div>
             </div> */}
-            </div>
+              </div>
             </div>
             <div
               className=" p-4"
@@ -363,8 +368,9 @@ export const NotApprovedView = () => {
                   <div className="col-md-4">
                     <strong>On Call:</strong>{" "}
                     <span
-                      className={`badge ${userData.on_call ? "bg-success" : "bg-secondary"
-                        }`}
+                      className={`badge ${
+                        userData.on_call ? "bg-success" : "bg-secondary"
+                      }`}
                     >
                       {userData.on_call}
                     </span>
@@ -372,8 +378,9 @@ export const NotApprovedView = () => {
                   <div className="col-md-4">
                     <strong>Job Alerts:</strong>{" "}
                     <span
-                      className={`badge ${userData.job_alerts ? "bg-success" : "bg-secondary"
-                        }`}
+                      className={`badge ${
+                        userData.job_alerts ? "bg-success" : "bg-secondary"
+                      }`}
                     >
                       {userData.job_alerts}
                     </span>
@@ -390,8 +397,9 @@ export const NotApprovedView = () => {
                   <div className="col-md-4">
                     <strong>Privacy Consent:</strong>{" "}
                     <span
-                      className={`badge ${userData.privacy_consent ? "bg-success" : "bg-danger"
-                        }`}
+                      className={`badge ${
+                        userData.privacy_consent ? "bg-success" : "bg-danger"
+                      }`}
                     >
                       {userData.privacy_consent ? "Yes" : "No"}
                     </span>
@@ -409,15 +417,15 @@ export const NotApprovedView = () => {
                     <strong>Expiration Date:</strong>{" "}
                     {userData?.expiration_date
                       ? (() => {
-                        const date = new Date(userData.expiration_date);
-                        const month = String(date.getMonth() + 1).padStart(
-                          2,
-                          "0"
-                        );
-                        const day = String(date.getDate()).padStart(2, "0");
-                        const year = String(date.getFullYear()).slice(-2);
-                        return `${month}/${day}/${year}`;
-                      })()
+                          const date = new Date(userData.expiration_date);
+                          const month = String(date.getMonth() + 1).padStart(
+                            2,
+                            "0"
+                          );
+                          const day = String(date.getDate()).padStart(2, "0");
+                          const year = String(date.getFullYear()).slice(-2);
+                          return `${month}/${day}/${year}`;
+                        })()
                       : "N/A"}
                   </div>
 
@@ -460,9 +468,9 @@ export const NotApprovedView = () => {
                               width: "220px",
                               objectFit: "cover",
                               borderRadius: "10px",
-                          cursor: "pointer",
+                              cursor: "pointer",
                             }}
-                        onClick={() => setSelectedImage(imageUrl)}
+                            onClick={() => setSelectedImage(imageUrl)}
                           />
                         </div>
                       </div>
@@ -483,20 +491,20 @@ export const NotApprovedView = () => {
                             width: "220px",
                             objectFit: "cover",
                             borderRadius: "10px",
-                          cursor: "pointer",
-                            }}
-                        onClick={() => setSelectedImage(userData.images)}
-                          />
+                            cursor: "pointer",
+                          }}
+                          onClick={() => setSelectedImage(userData.images)}
+                        />
                       </div>
                     </div>
                   )}
-                {userData?.security_guard_license === null && (
-                  <p className="mt-3 mb-0 w-100">
-                    <span className="fw-bold">Note:-</span> Security Guard
-                    License is not required in this state (as marked by the
-                    guard).
-                  </p>
-                )}
+                  {userData?.security_guard_license === null && (
+                    <p className="mt-3 mb-0 w-100">
+                      <span className="fw-bold">Note:-</span> Security Guard
+                      License is not required in this state (as marked by the
+                      guard).
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -600,8 +608,9 @@ export const NotApprovedView = () => {
                   <div className="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
                     <div>
                       <i className="bi bi-file-earmark-text me-2"></i>
-                      {userData.file_name || "No resume uploaded"}
+                      {getFileName(userData?.resume) || "No resume uploaded"}
                     </div>
+
                     {userData.resume && (
                       <button
                         className="btn btn-outline-primary btn-sm"
@@ -633,10 +642,10 @@ export const NotApprovedView = () => {
                 <i className="bi bi-clock-history me-1"></i>
                 <strong>Form submit on</strong>:{" "}
                 {userData.guard_form_submit_on &&
-                  !isNaN(new Date(userData.guard_form_submit_on).getTime())
+                !isNaN(new Date(userData.guard_form_submit_on).getTime())
                   ? new Date(userData.guard_form_submit_on).toLocaleDateString(
-                    "en-US"
-                  )
+                      "en-US"
+                    )
                   : "-"}
               </div>
             </div>
