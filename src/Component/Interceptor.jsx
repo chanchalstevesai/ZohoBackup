@@ -1,6 +1,6 @@
 import axios from "axios";
 import { toast } from "react-toastify";
-import { BaseURl } from "../Networking/APIs/NWconfig";
+import { BaseURl, submitRegistration } from "../Networking/APIs/NWconfig";
 
 const axiosInstance = axios.create({
   baseURL: BaseURl,
@@ -17,8 +17,15 @@ axiosInstance.interceptors.request.use((config) => {
     config.headers["Content-Type"] = "application/json";
     config.headers["Accept"] = "application/json";
   }
+
+  // Only attach auth for endpoints that require it
+  const isPublicApplication = config.url?.includes(submitRegistration);
   const token = localStorage.getItem("token");
-  config.headers["Authorization"] = `Bearer ${token}`;
+  if (!isPublicApplication && token) {
+    config.headers["Authorization"] = `Bearer ${token}`;
+  } else {
+    delete config.headers["Authorization"];
+  }
 
   return config;
 });
