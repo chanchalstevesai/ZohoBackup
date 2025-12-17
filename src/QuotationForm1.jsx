@@ -123,6 +123,7 @@ const QuotationForm1 = () => {
     security_guard_license: false,
     driver_license: false,
     firewatch_certificate: false,
+    verificationVideo: false,
   });
 
   // Helper function to convert HEIC/HEIF to JPG
@@ -292,10 +293,19 @@ const QuotationForm1 = () => {
   };
 
   const handleVideoChange = (e) => {
+    setUploadingStatus((prev) => ({
+      ...prev,
+      verificationVideo: true,
+    }));
+
     const file = e.target.files[0];
     if (!file) {
       setFormData((prev) => ({ ...prev, verificationVideo: null }));
       setFileUploadErrors((prev) => ({ ...prev, verificationVideo: false }));
+      setUploadingStatus((prev) => ({
+        ...prev,
+        verificationVideo: false,
+      }));
       return;
     }
 
@@ -304,10 +314,14 @@ const QuotationForm1 = () => {
 
 
     if (file.size > maxSizeInBytes) {
-      alert("Video is too large. Maximum size is 50MB.");
+      alert("Video is too large. Maximum size is 10MB.");
       e.target.value = null;
       setFormData((prev) => ({ ...prev, verificationVideo: null }));
       setFileUploadErrors((prev) => ({ ...prev, verificationVideo: true }));
+      setUploadingStatus((prev) => ({
+        ...prev,
+        verificationVideo: false,
+      }));
       return;
     }
 
@@ -316,11 +330,19 @@ const QuotationForm1 = () => {
       e.target.value = null;
       setFormData((prev) => ({ ...prev, verificationVideo: null }));
       setFileUploadErrors((prev) => ({ ...prev, verificationVideo: true }));
+      setUploadingStatus((prev) => ({
+        ...prev,
+        verificationVideo: false,
+      }));
       return;
     }
 
     setFormData((prev) => ({ ...prev, verificationVideo: file }));
     setFileUploadErrors((prev) => ({ ...prev, verificationVideo: false }));
+    setUploadingStatus((prev) => ({
+      ...prev,
+      verificationVideo: false,
+    }));
   };
 
   const handleCancel = () => {
@@ -330,6 +352,7 @@ const QuotationForm1 = () => {
       security_guard_license: false,
       driver_license: false,
       firewatch_certificate: false,
+      verificationVideo: false,
     });
     if (fileInputRef.current) {
       fileInputRef.current.value = null;
@@ -1169,13 +1192,21 @@ const QuotationForm1 = () => {
                     {formData.firewatch_certificate &&
                       formData.firewatch_certificate.files.length > 0 && (
                         <span
-                          className="text-success"
+                      className="text-success d-flex align-items-center"
                           style={{ fontSize: "12px" }}
                         >
                           Selected:{" "}
                           {formData.firewatch_certificate.originalNames && formData.firewatch_certificate.originalNames[0]
                             ? formData.firewatch_certificate.originalNames[0]
-                            : formData.firewatch_certificate.files[0].name}
+                        : formData.firewatch_certificate.files[0].name}
+                      <button
+                        type="button"
+                        className="btn btn-link p-0 ms-2"
+                        style={{ fontSize: "14px" }}
+                        onClick={() => handlePreview("firewatch_certificate")}
+                      >
+                        <FaEye />
+                      </button>
                         </span>
                       )}
                   </div>
@@ -1200,6 +1231,9 @@ const QuotationForm1 = () => {
                     }`}
                     onClick={() => verificationVideoInputRef.current?.click()}
                     style={{
+                      filter: uploadingStatus.verificationVideo ? "blur(2px)" : "none",
+                      pointerEvents: uploadingStatus.verificationVideo ? "none" : "auto",
+                      opacity: uploadingStatus.verificationVideo ? 0.8 : 1,
                       border: fileUploadErrors.verificationVideo
                         ? "2px solid #dc3545"
                         : "1px solid #dc3545",
@@ -1209,16 +1243,26 @@ const QuotationForm1 = () => {
                     }}
                   >
                     <FaUpload className="me-2" />
-                    Upload Verification Video <span className="text-danger">*</span>
+                    {uploadingStatus.verificationVideo ? (
+                      <>
+                        Uploading...
+                        <span className="text-danger ms-1">*</span>
+                      </>
+                    ) : (
+                      <>
+                        Upload Verification Video{" "}
+                        <span className="text-danger">*</span>
+                      </>
+                    )}
                   </button>
 
-                  <div className="d-flex flex-column doc-upload-text">
+                  <div className="d-flex flex-column doc-upload-text">
                     {formData.verificationVideo && (
                       <span
-                        className="text-success"
+                        className="text-success"
                         style={{ fontSize: "12px" }}
                       >
-                        Selected: {formData.verificationVideo.name}
+                        Selected: {formData.verificationVideo.name}
                       </span>
                     )}
                     {fileUploadErrors.verificationVideo && (
