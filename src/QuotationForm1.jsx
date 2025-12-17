@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import logo from "../Images/logo.png";
-import { FaUpload } from "react-icons/fa";
+import { FaUpload, FaEye } from "react-icons/fa";
 import { toast, ToastContainer } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
 import { submitForm } from "./Networking/APIs/ResgistrationFormApi";
@@ -118,13 +118,19 @@ const QuotationForm1 = () => {
   const { loading } = useSelector((state) => state.formSlice);
 
   const [formData, setFormData] = useState(initialFormData);
+  const [uploadingStatus, setUploadingStatus] = useState({
+    headshot_image: false,
+    security_guard_license: false,
+    driver_license: false,
+    firewatch_certificate: false,
+  });
 
   // Helper function to convert HEIC/HEIF to JPG
   const convertHeicToJpg = async (file) => {
-    const fileExtension = file.name.toLowerCase().split('.').pop();
-    
+    const fileExtension = file.name.toLowerCase().split(".").pop();
+
     // Only convert if it's HEIC or HEIF
-    if (fileExtension !== 'heic' && fileExtension !== 'heif') {
+    if (fileExtension !== "heic" && fileExtension !== "heif") {
       return file;
     }
 
@@ -133,20 +139,23 @@ const QuotationForm1 = () => {
       const convertedBlob = await heic2any({
         blob: file,
         toType: "image/jpeg",
-        quality: 0.92
+        quality: 0.92,
       });
 
-      // heic2any returns an array, get the first blob
-      const jpgBlob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
-      
+      // heic2any may return an array, get the first blob
+      const jpgBlob = Array.isArray(convertedBlob)
+        ? convertedBlob[0]
+        : convertedBlob;
+
       // Create a new filename with .jpg extension but keep original name
-      const originalName = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
+      const originalName =
+        file.name.substring(0, file.name.lastIndexOf(".")) || file.name;
       const newFileName = `${originalName}.jpg`;
-      
+
       // Create a new File object with the converted blob
       const convertedFile = new File([jpgBlob], newFileName, {
         type: "image/jpeg",
-        lastModified: Date.now()
+        lastModified: Date.now(),
       });
 
       return convertedFile;
@@ -155,6 +164,76 @@ const QuotationForm1 = () => {
       toast.error("Failed to convert image. Please try again.");
       throw error;
     }
+  };
+
+  // Helper to compress & resize large images
+  const compressImage = async (file) => {
+    const ONE_MB = 1 * 1024 * 1024;
+
+    // Only compress if file size is greater than 1MB
+    if (file.size <= ONE_MB) {
+      return file;
+    }
+
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+
+      img.onload = () => {
+        try {
+          const maxDimension = 1200; // px
+          let { width, height } = img;
+
+          // Resize while keeping aspect ratio
+          if (width > height && width > maxDimension) {
+            height = Math.round((height * maxDimension) / width);
+            width = maxDimension;
+          } else if (height >= width && height > maxDimension) {
+            width = Math.round((width * maxDimension) / height);
+            height = maxDimension;
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // 0.75 quality ~ 75%
+          canvas.toBlob(
+            (blob) => {
+              URL.revokeObjectURL(url);
+              if (!blob) {
+                // Fallback to original if compression fails
+                resolve(file);
+                return;
+              }
+
+              const compressedFile = new File([blob], file.name, {
+                type: blob.type || "image/jpeg",
+                lastModified: Date.now(),
+              });
+              resolve(compressedFile);
+            },
+            "image/jpeg",
+            0.75
+          );
+        } catch (err) {
+          URL.revokeObjectURL(url);
+          console.error("Error compressing image:", err);
+          // In case of any error, resolve original file so user can still proceed
+          resolve(file);
+        }
+      };
+
+      img.onerror = (err) => {
+        URL.revokeObjectURL(url);
+        console.error("Error loading image for compression:", err);
+        resolve(file);
+      };
+
+      img.src = url;
+    });
   };
 
   const handleChange = (e) => {
@@ -245,10 +324,16 @@ const QuotationForm1 = () => {
   };
 
   const handleCancel = () => {
-    setFormData(initialFormData);
-    if (fileInputRef.current) {
+    setFormData(initialFormData);
+    setUploadingStatus({
+      headshot_image: false,
+      security_guard_license: false,
+      driver_license: false,
+      firewatch_certificate: false,
+    });
+    if (fileInputRef.current) {
       fileInputRef.current.value = null;
-    }
+    }
   };
 
   const handleCodeChange = (e) => {
@@ -506,97 +591,156 @@ const QuotationForm1 = () => {
     }
   };
 
-  const handleImageUpload = async (e, documentKey = "headshot_image") => {
+  const handleImageUpload = async (e, documentKey = "headshot_image") => {
     const files = Array.from(e.target.files);
     const maxSizeInBytes = 5 * 1024 * 1024;
     const allowedExtensions = /\.(jpg|jpeg|png|heic|heif)$/i;
 
-    const filtered = files.filter((file) => {
-      if (!allowedExtensions.test(file.name)) {
-        alert(
-          `Invalid file type for ${file.name}. Allowed formats: JPG, JPEG, PNG, HEIC, HEIF. Please convert your image to one of these formats and upload again.`
-        );
-        return false;
+    if (!files.length) return;
+
+    setUploadingStatus((prev) => ({
+      ...prev,
+      [documentKey]: true,
+    }));
+
+    try {
+      const filtered = files.filter((file) => {
+        if (!allowedExtensions.test(file.name)) {
+          alert(
+            `Invalid file type for ${file.name}. Allowed formats: JPG, JPEG, PNG, HEIC, HEIF. Please convert your image to one of these formats and upload again.`
+          );
+          return false;
+        }
+        if (file.size > maxSizeInBytes) {
+          alert(
+            `${file.name} exceeds the 5MB limit. Please upload a smaller image file.`
+          );
+          return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        return;
       }
-      if (file.size > maxSizeInBytes) {
-        alert(
-          `${file.name} exceeds the 5MB limit. Please upload a smaller image file.`
-        );
-        return false;
-      }
-      return true;
-    });
 
-    if (filtered.length === 0) return;
-
-    // Convert HEIC/HEIF files to JPG
-    const convertedFiles = await Promise.all(
-      filtered.map(async (file) => {
-        const converted = await convertHeicToJpg(file);
-        return {
-          originalFile: file, // Keep original for display
-          convertedFile: converted, // Use converted for upload
-          originalName: file.name // Keep original filename for display
-        };
-      })
-    );
-
-    // Use converted files for previews and storage
-    const processedFiles = convertedFiles.map(item => item.convertedFile);
-    const previews = processedFiles.map((file) => URL.createObjectURL(file));
-    const base64Images = {};
-
-    await Promise.all(
-      processedFiles.map((file, index) => {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            // Use original filename as key for display
-            base64Images[convertedFiles[index].originalName] = reader.result;
-            resolve();
+      // Convert HEIC/HEIF files to JPG and then compress if > 1MB
+      const convertedFiles = await Promise.all(
+        filtered.map(async (file) => {
+          console.log(
+            `[${documentKey}] Original image size: ${(file.size / 1024 / 1024).toFixed(
+              2
+            )} MB`
+          );
+          const converted = await convertHeicToJpg(file);
+          const compressed = await compressImage(converted);
+          console.log(
+            `[${documentKey}] Compressed image size: ${(compressed.size / 1024 / 1024).toFixed(
+              2
+            )} MB`
+          );
+          return {
+            originalFile: file, // Keep original for display
+            convertedFile: compressed, // Use converted & compressed for upload
+            originalName: file.name, // Keep original filename for display
           };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-      })
-    );
+        })
+      );
+
+      // Use processed files for previews and storage
+      const processedFiles = convertedFiles.map((item) => item.convertedFile);
+      const previews = processedFiles.map((file) => URL.createObjectURL(file));
+      const base64Images = {};
+
+      await Promise.all(
+        processedFiles.map((file, index) => {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              // Use original filename as key for display
+              base64Images[convertedFiles[index].originalName] = reader.result;
+              resolve();
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+        })
+      );
+
+      if (documentKey === "headshot_image") {
+        setFormData((prev) => ({
+          ...prev,
+          images: processedFiles, // Store converted & compressed JPG files
+          imagePreviews: previews,
+          imageBase64Map: base64Images,
+          // Store original filenames for display
+          originalImageNames: convertedFiles.map((item) => item.originalName),
+        }));
+
+        setFileUploadErrors((prev) => ({ ...prev, headshot: false }));
+      } else {
+        setFormData((prev) => ({
+          ...prev,
+          [documentKey]: {
+            files: processedFiles, // Store converted & compressed JPG files
+            previews,
+            base64Map: base64Images,
+            // Store original filenames for display
+            originalNames: convertedFiles.map((item) => item.originalName),
+          },
+        }));
+
+        if (documentKey === "security_guard_license") {
+          setFileUploadErrors((prev) => ({ ...prev, securityLicense: false }));
+        } else if (documentKey === "driver_license") {
+          setFileUploadErrors((prev) => ({ ...prev, driverLicense: false }));
+        }
+      }
+
+      toast.success(
+        `${processedFiles.length} image(s) uploaded for ${documentKey.replace(
+          /_/g,
+          " "
+        )}`
+      );
+    } catch (error) {
+      console.error("Error while uploading image(s):", error);
+      toast.error("Failed to upload image(s). Please try again.");
+    } finally {
+      setUploadingStatus((prev) => ({
+        ...prev,
+        [documentKey]: false,
+      }));
+    }
+  };
+
+  const handlePreview = (documentKey) => {
+    let url = null;
 
     if (documentKey === "headshot_image") {
-      setFormData((prev) => ({
-        ...prev,
-        images: processedFiles, // Store converted JPG files
-        imagePreviews: previews,
-        imageBase64Map: base64Images,
-        // Store original filenames for display
-        originalImageNames: convertedFiles.map(item => item.originalName),
-      }));
-
-      setFileUploadErrors((prev) => ({ ...prev, headshot: false }));
-    } else {
-      setFormData((prev) => ({
-        ...prev,
-        [documentKey]: {
-          files: processedFiles, // Store converted JPG files
-          previews,
-          base64Map: base64Images,
-          // Store original filenames for display
-          originalNames: convertedFiles.map(item => item.originalName),
-        },
-      }));
-
-      if (documentKey === "security_guard_license") {
-        setFileUploadErrors((prev) => ({ ...prev, securityLicense: false }));
-      } else if (documentKey === "driver_license") {
-        setFileUploadErrors((prev) => ({ ...prev, driverLicense: false }));
-      }
+      url = formData.imagePreviews && formData.imagePreviews[0];
+    } else if (documentKey === "security_guard_license") {
+      url =
+        formData.security_guard_license &&
+        formData.security_guard_license.previews &&
+        formData.security_guard_license.previews[0];
+    } else if (documentKey === "driver_license") {
+      url =
+        formData.driver_license &&
+        formData.driver_license.previews &&
+        formData.driver_license.previews[0];
+    } else if (documentKey === "firewatch_certificate") {
+      url =
+        formData.firewatch_certificate &&
+        formData.firewatch_certificate.previews &&
+        formData.firewatch_certificate.previews[0];
     }
 
-    toast.success(
-      `${processedFiles.length} image(s) uploaded for ${documentKey.replace(
-        /_/g,
-        " "
-      )}`
-    );
+    if (url) {
+      window.open(url, "_blank");
+    } else {
+      toast.info("No preview available for this document.");
+    }
   };
 
   return (
@@ -760,6 +904,9 @@ const QuotationForm1 = () => {
                     }`}
                     onClick={() => imageInputRef.current?.click()}
                     style={{
+                      filter: uploadingStatus.headshot_image ? "blur(2px)" : "none",
+                      pointerEvents: uploadingStatus.headshot_image ? "none" : "auto",
+                      opacity: uploadingStatus.headshot_image ? 0.8 : 1,
                       border: fileUploadErrors.headshot
                         ? "2px solid #dc3545"
                         : "1px solid #dc3545",
@@ -769,20 +916,46 @@ const QuotationForm1 = () => {
                     }}
                   >
                     <FaUpload className="me-2" />
-                    Upload HeadShot Image <span className="text-danger">*</span>
+                    {uploadingStatus.headshot_image ? (
+                      <>
+                        Uploading...
+                        <span className="text-danger ms-1">*</span>
+                      </>
+                    ) : (
+                      <>
+                        Upload HeadShot Image <span className="text-danger">*</span>
+                      </>
+                    )}
                   </button>
 
-                  <div className="d-flex flex-column doc-upload-text">
-                    {formData.images && formData.images.length > 0 && (
+                  <div className="d-flex flex-column doc-upload-text">
+                    {uploadingStatus.headshot_image && (
                       <span
-                        className="text-success"
+                        className="text-muted"
                         style={{ fontSize: "12px" }}
                       >
-                        Selected: {formData.originalImageNames && formData.originalImageNames[0] 
-                          ? formData.originalImageNames[0] 
-                          : formData.images[0].name}
+                        Uploading...
                       </span>
                     )}
+                    {formData.images && formData.images.length > 0 && (
+                      <span
+                        className="text-success d-flex align-items-center"
+                        style={{ fontSize: "12px" }}
+                      >
+                        Selected:{" "}
+                      {formData.originalImageNames && formData.originalImageNames[0] 
+                          ? formData.originalImageNames[0] 
+                          : formData.images[0].name}
+                      <button
+                        type="button"
+                        className="btn btn-link p-0 ms-2"
+                        style={{ fontSize: "14px" }}
+                        onClick={() => handlePreview("headshot_image")}
+                      >
+                        <FaEye />
+                      </button>
+                      </span>
+                    )}
                     {fileUploadErrors.headshot && (
                       <span
                         className="text-danger"
@@ -807,6 +980,9 @@ const QuotationForm1 = () => {
                     }`}
                     onClick={() => refs.security_guard_license.current?.click()}
                     style={{
+                      filter: uploadingStatus.security_guard_license ? "blur(2px)" : "none",
+                      pointerEvents: uploadingStatus.security_guard_license ? "none" : "auto",
+                      opacity: uploadingStatus.security_guard_license ? 0.8 : 1,
                       border: fileUploadErrors.securityLicense
                         ? "2px solid #dc3545"
                         : securityLicenseOptional
@@ -818,13 +994,32 @@ const QuotationForm1 = () => {
                     }}
                   >
                     <FaUpload className="me-2" />
-                    Upload Security Guard License{" "}
-                    {!securityLicenseOptional && (
-                      <span className="text-danger">*</span>
-                    )}
+                    {uploadingStatus.security_guard_license ? (
+                      <>
+                        Uploading...
+                        {!securityLicenseOptional && (
+                          <span className="text-danger ms-1">*</span>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        Upload Security Guard License{" "}
+                        {!securityLicenseOptional && (
+                          <span className="text-danger">*</span>
+                        )}
+                      </>
+                    )}
                   </button>
 
-                  <div className="d-flex flex-column doc-upload-text">
+                  <div className="d-flex flex-column doc-upload-text">
+                    {uploadingStatus.security_guard_license && (
+                      <span
+                        className="text-muted"
+                        style={{ fontSize: "12px" }}
+                      >
+                        Uploading...
+                      </span>
+                    )}
                     <div className="form-check mb-1">
                       <input
                         className="form-check-input"
@@ -847,13 +1042,21 @@ const QuotationForm1 = () => {
                     {formData.security_guard_license &&
                       formData.security_guard_license.files.length > 0 && (
                         <span
-                          className="text-success"
+                          className="text-success d-flex align-items-center"
                           style={{ fontSize: "12px" }}
                         >
                           Selected:{" "}
                           {formData.security_guard_license.originalNames && formData.security_guard_license.originalNames[0]
                             ? formData.security_guard_license.originalNames[0]
                             : formData.security_guard_license.files[0].name}
+                          <button
+                            type="button"
+                            className="btn btn-link p-0 ms-2"
+                            style={{ fontSize: "14px" }}
+                            onClick={() => handlePreview("security_guard_license")}
+                          >
+                            <FaEye />
+                          </button>
                         </span>
                       )}
 
@@ -880,6 +1083,9 @@ const QuotationForm1 = () => {
                     }`}
                     onClick={() => refs.driver_license.current?.click()}
                     style={{
+                      filter: uploadingStatus.driver_license ? "blur(2px)" : "none",
+                      pointerEvents: uploadingStatus.driver_license ? "none" : "auto",
+                      opacity: uploadingStatus.driver_license ? 0.8 : 1,
                       border: fileUploadErrors.driverLicense
                         ? "2px solid #dc3545"
                         : "1px solid #dc3545",
@@ -889,19 +1095,44 @@ const QuotationForm1 = () => {
                     }}
                   >
                     <FaUpload className="me-2" />
-                    Upload Driver License <span className="text-danger">*</span>
+                    {uploadingStatus.driver_license ? (
+                      <>
+                        Uploading...
+                        <span className="text-danger ms-1">*</span>
+                      </>
+                    ) : (
+                      <>
+                        Upload Driver License <span className="text-danger">*</span>
+                      </>
+                    )}
                   </button>
 
-                  <div className="d-flex flex-column doc-upload-text">
+                  <div className="d-flex flex-column doc-upload-text">
+                    {uploadingStatus.driver_license && (
+                      <span
+                        className="text-muted"
+                        style={{ fontSize: "12px" }}
+                      >
+                        Uploading...
+                      </span>
+                    )}
                     {formData.driver_license &&
                       formData.driver_license.files.length > 0 && (
                         <span
-                          className="text-success"
+                          className="text-success d-flex align-items-center"
                           style={{ fontSize: "12px" }}
                         >
                           Selected: {formData.driver_license.originalNames && formData.driver_license.originalNames[0]
                             ? formData.driver_license.originalNames[0]
                             : formData.driver_license.files[0].name}
+                          <button
+                            type="button"
+                            className="btn btn-link p-0 ms-2"
+                            style={{ fontSize: "14px" }}
+                            onClick={() => handlePreview("driver_license")}
+                          >
+                            <FaEye />
+                          </button>
                         </span>
                       )}
                     {fileUploadErrors.driverLicense && (
@@ -918,11 +1149,20 @@ const QuotationForm1 = () => {
                 <div className="doc-upload-row">
                   <button
                     type="button"
-                    className="btn btn-light border d-flex align-items-center doc-upload-btn"
-                    onClick={() => refs.firewatch_certificate.current?.click()}
+                   className="btn btn-light border d-flex align-items-center doc-upload-btn"
+                    onClick={() => refs.firewatch_certificate.current?.click()}
+                    style={{
+                      filter: uploadingStatus.firewatch_certificate ? "blur(2px)" : "none",
+                      pointerEvents: uploadingStatus.firewatch_certificate ? "none" : "auto",
+                      opacity: uploadingStatus.firewatch_certificate ? 0.8 : 1,
+                   }}
                   >
                     <FaUpload className="me-2" />
-                    Upload Firewatch Certificate
+                    {uploadingStatus.firewatch_certificate ? (
+                      <>Uploading...</>
+                    ) : (
+                      <>Upload Firewatch Certificate</>
+                    )}
                   </button>
 
                   <div className="d-flex flex-column doc-upload-text">
