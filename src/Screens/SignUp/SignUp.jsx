@@ -19,22 +19,28 @@ const SignUp = () => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleAddMember = async (e) => {
-    e.preventDefault();
+const handleAddMember = async (e) => {
+  e.preventDefault();
 
-    try {
-      const response = await dispatch(signupUser(form)).unwrap();
+  try {
+    const cleanedForm = {
+      ...form,
+      email: form.email.trim().toLowerCase(),
+      password: form.password.trim(),
+    };
 
-      const successMessage = response?.msg || "Member added successfully!";
-      alert(successMessage);
-      setForm({ email: "", password: "" });
-      dispatch(getMembers());
-    } catch (error) {
-      console.error("Signup failed:", error);
-      const errorMessage = error?.msg;
-      alert(errorMessage);
-    }
-  };
+    const response = await dispatch(signupUser(cleanedForm)).unwrap();
+
+    const successMessage = response?.msg || "Member added successfully!";
+    alert(successMessage);
+    setForm({ email: "", password: "" });
+    dispatch(getMembers());
+  } catch (error) {
+    console.error("Signup failed:", error);
+    const errorMessage = error?.msg || "Signup failed";
+    alert(errorMessage);
+  }
+};
 
   const handleDeleteMember = (id) => {
     if (window.confirm("Are you sure you want to delete this member?")) {

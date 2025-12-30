@@ -27,27 +27,29 @@ export const Login = () => {
   }, []);
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
+  e.preventDefault();
+  setLoading(true);
 
-    try {
-    
-      await dispatch(LoginSubmit({ username: username.toLowerCase(), password })).unwrap();
+  try {
+    const cleanedUsername = username.trim().toLowerCase();
+    const cleanedPassword = password.trim();
 
+    await dispatch(
+      LoginSubmit({
+        username: cleanedUsername,
+        password: cleanedPassword,
+      })
+    ).unwrap();
 
-      setLoading(false);
-      toast.success("Login successfull!...");
-      dispatch(GetuserList());
-      navigate("/dashboard");
-    } catch (err) {
-      setLoading(false);
-
-      const errorMessage =
-        err?.message || "Login failed. Please check your credentials.";
-
-      console.error("Login failed:", err);
-    }
-  };
+    setLoading(false);
+    toast.success("Login successful!");
+    dispatch(GetuserList());
+    navigate("/dashboard");
+  } catch (err) {
+    setLoading(false);
+    console.error("Login failed:", err);
+  }
+};
 
   if (loading) {
     return (
