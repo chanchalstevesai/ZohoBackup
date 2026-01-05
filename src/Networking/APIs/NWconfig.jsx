@@ -1,6 +1,6 @@
 export const BaseURl = "https://api.securityguardbank.com";
 
-//export const BaseURl = "https://ba7c774852c0.ngrok-free.app";
+//export const BaseURl = "http://127.0.0.1:5000";
 
 export const submitRegistration = "subcontractor/application"; //Submit subcontactor application
 

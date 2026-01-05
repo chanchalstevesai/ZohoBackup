@@ -12,6 +12,7 @@ export  const securityTypes = [
 export const StateList = [
   { label: "Select State", value: "" },
   { label: "Alabama", value: "Alabama" },
+  { label: "Alaska", value: "Alaska" },
   { label: "Arizona", value: "Arizona" },
   { label: "Arkansas", value: "Arkansas" },
   { label: "Central California", value: "Central California" },
