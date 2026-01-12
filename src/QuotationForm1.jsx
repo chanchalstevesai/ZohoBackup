@@ -873,10 +873,10 @@ const QuotationForm1 = () => {
                   License Number<span className="text-danger">*</span>
                 </label>
                 <input
-                  type="tel"
-                  name="phone"
+                 
+                  name="license_number"
                   className="form-control"
-                  value={formData.phone}
+                  value={formData.license_number}
                   onChange={handleChange}
                   placeholder="Enter license number"
                   required
