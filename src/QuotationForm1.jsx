@@ -878,7 +878,7 @@ const QuotationForm1 = () => {
                   className="form-control"
                   value={formData.phone}
                   onChange={handleChange}
-                  placeholder="Enter 10-digit phone number"
+                  placeholder="Enter license number"
                   required
                 />
 
