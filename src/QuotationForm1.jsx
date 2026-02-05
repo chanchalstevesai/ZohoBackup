@@ -320,12 +320,12 @@ const QuotationForm1 = () => {
       return;
     }
 
-    const maxSizeInBytes = 10 * 1024 * 1024; // 50MB
+    const maxSizeInBytes = 5 * 1024 * 1024; // 5MB
     const allowedExtensions = /\.(mp4|mov)$/i;
 
 
     if (file.size > maxSizeInBytes) {
-      alert("Video is too large. Maximum size is 10MB.");
+      alert("Video is too large. Maximum size is 5MB.");
       e.target.value = null;
       setFormData((prev) => ({ ...prev, verificationVideo: null }));
       setFileUploadErrors((prev) => ({ ...prev, verificationVideo: true }));
@@ -1322,7 +1322,7 @@ const QuotationForm1 = () => {
                           </li>
                           <li>Make sure the video is front-facing (camera directly facing you)</li>
                           <li>Upload the video in one of the allowed formats: MP4 or MOV</li>
-                          <li>The video should be less than 10MB</li>
+                          <li>The video should be less than 5MB</li>
                         </ul>
                       </div>
                     </div>
