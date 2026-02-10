@@ -19,7 +19,7 @@ const guardSwiftWorkListSlice = createSlice({
       .addCase(guardSwiftWorkList.fulfilled, (state, action) => {
         state.loading = false;
         state.GuardData = action.payload;
-        console.log(state.GuardData, "state.GuardData");
+        //console.log(state.GuardData, "state.GuardData");
       })
       .addCase(guardSwiftWorkList.rejected, (state, action) => {
         state.loading = false;

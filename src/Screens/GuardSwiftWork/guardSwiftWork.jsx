@@ -70,7 +70,7 @@ export const GuardShiftWork = () => {
     e.preventDefault();
     setLoading(true);
 
-    console.log(formData, "formData");
+    //console.log(formData, "formData");
 
     try {
       const response = await axiosInstance.post(
@@ -84,7 +84,7 @@ export const GuardShiftWork = () => {
       } else {
         toast.info("Shift work processed, please verify the entry.");
       }
-      console.log(response.data);
+      //console.log(response.data);
     } catch (error) {
       console.error(error);
     } finally {

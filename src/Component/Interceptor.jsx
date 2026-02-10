@@ -42,7 +42,7 @@ axiosInstance.interceptors.response.use(
       data.detail ||
       error.message ||
       "An error occurred.";
-    console.log(message, "message");
+    //console.log(message, "message");
 
     if (status === 401 && message == "Token has expired") {
       localStorage.removeItem("token");

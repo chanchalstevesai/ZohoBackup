@@ -64,7 +64,7 @@ export const SlidingMenu = () => {
           item.label === "Reset Password" || item.label === "Guard Shift Work"
       )
       : menuItems;
-  console.log(filteredMenuItems, "filteredMenuItems");
+  //console.log(filteredMenuItems, "filteredMenuItems");
 
   return (
     <div className="d-none d-lg-flex" style={{ position: "relative" }}>

@@ -20,7 +20,7 @@ export const GetuserList = createAsyncThunk(
       const response = await axiosInstance.get("subcontractor/all-guards", {
         params: queryParams,
       });
-      console.log("errr");
+      //console.log("errr");
 
       return response.data;
     } catch (error) {

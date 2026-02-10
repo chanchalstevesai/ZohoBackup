@@ -16,7 +16,7 @@ export const UpdateGuardShiftWork = () => {
 
   const guardData = GuardData.data ? GuardData.data[0] : null;
 
-  console.log(id, guardData, "guardData");
+  //console.log(id, guardData, "guardData");
 
   const [formData, setFormData] = useState({
     guard_name: "",

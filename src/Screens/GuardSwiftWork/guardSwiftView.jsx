@@ -75,7 +75,7 @@ export const GuardSwiftWorkList = () => {
   const handleView = async (id) => {
     try {
       const res = await dispatch(guardSwiftWorkList(id)).unwrap();
-      console.log(res, "res");
+      //console.log(res, "res");
       navigate(`/update-guard-shift-work/${id}`);
     } catch (error) {
       console.error("Error fetching data:", error);

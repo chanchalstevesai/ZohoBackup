@@ -15,7 +15,7 @@ import { useParams } from "react-router-dom";
 
 export const ApprovedView = () => {
   const { id } = useParams();
-  console.log(id, "id");
+  //console.log(id, "id");
 
   const dispatch = useDispatch();
   const { userData } = useSelector((state) => state.userListSlice);
@@ -78,7 +78,7 @@ export const ApprovedView = () => {
 
   useEffect(() => {
     if (navType === "POP") {
-      console.log("Navigated back");
+      //console.log("Navigated back");
     }
   }, [navType]);
 
@@ -238,7 +238,7 @@ export const ApprovedView = () => {
 
   const handleCRM = (id) => {
     const idStr = String(id);
-    console.log(idStr, "id");
+    //console.log(idStr, "id");
 
     const url = `https://crm.zoho.com/crm/org677245190/tab/Vendors/${idStr}`;
     window.open(url, "_blank");
@@ -850,6 +850,8 @@ export const ApprovedView = () => {
                               email={userData?.email || ""}
                               setShowBadgeModal={setShowBadgeModal}
                               onBadgeCreated={handleBadgeCreated}
+                              headshotImage={userData?.images}
+                              fullName={userData?.full_name}
                             />
                           </div>
                         </div>

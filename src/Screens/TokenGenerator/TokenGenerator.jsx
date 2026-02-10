@@ -107,7 +107,7 @@ const TokenGenerator = () => {
         result?.message || result?.msg || "Token successfully!";
       alert(successMessage);
     } catch (error) {
-      console.log("Full error response:", error.response);
+      //console.log("Full error response:", error.response);
       const errorMessage =
         error?.response?.data?.error ||
         error.message ||
