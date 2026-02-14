@@ -1179,7 +1179,7 @@ function App() {
                             type="datetime-local"
                             name="Start_Date"
                             value={formData.Start_Date}
-                            min={new Date().toISOString().slice(0, 1)}
+                            min={new Date().toISOString().slice(0, 16)}
                             onChange={handleInputChange}
                             className="form-control"
                             required
