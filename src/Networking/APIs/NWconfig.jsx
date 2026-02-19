@@ -1,6 +1,6 @@
 export const BaseURl = "https://api.securityguardbank.com";
 
-//export const BaseURl = "http://127.0.0.1:5000";
+//export const BaseURl = "https://499e-182-70-240-84.ngrok-free.app";
 
 export const submitRegistration = "subcontractor/application"; //Submit subcontactor application
 
@@ -22,7 +22,7 @@ export const Guardprice = "subcontractor/guard-price";  //Get the guard price li
 
 export const UpdateGuardPrice = "subcontractor/update-guard-price"; //Update the guard price
 
-
+export const UploadDocs = "subcontractor/presign-upload";
 
 
 //guardShift
