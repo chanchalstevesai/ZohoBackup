@@ -257,7 +257,7 @@ const QuotationForm1 = () => {
 
       const allowedExtensions = /(\.doc|\.docx|\.pdf)$/i;
       if (!allowedExtensions.exec(file.name)) {
-        alert("Invalid file type. Allowed formats: DOC, DOCX, PDF.");
+        alert("Please upload resume in DOC, DOCX, PDF format.");
         e.target.value = null;
         setFormData((prev) => ({ ...prev, resume: null }));
         setUploadedFileNames((prev) => ({ ...prev, resume: "" }));
@@ -311,7 +311,7 @@ const QuotationForm1 = () => {
       }
 
       if (!allowedExtensions.exec(file.name)) {
-        alert("Invalid video type. Allowed formats: mp4, mov, hevc.");
+        alert("Please upload video in mp4, mov, hevc.");
         e.target.value = null;
         setFormData((prev) => ({ ...prev, verificationVideo: null }));
         setUploadedFileNames((prev) => ({ ...prev, verificationVideo: "" }));
@@ -698,7 +698,7 @@ const QuotationForm1 = () => {
       const filtered = files.filter((file) => {
         if (!allowedExtensions.test(file.name)) {
           alert(
-            `Invalid file type for ${file.name}. Allowed formats: JPG, JPEG only.`,
+            `Please upload in JPG, JPEG formats.`,
           );
           return false;
         }
