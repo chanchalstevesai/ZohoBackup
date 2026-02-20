@@ -55,7 +55,6 @@ const QuotationForm1 = () => {
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
 
-
   const [showModal, setShowModal] = useState(false);
   const [showResumeError, setShowResumeError] = useState(false);
   const [showDisclaimer, setShowDisclaimer] = useState(false);
@@ -87,7 +86,7 @@ const QuotationForm1 = () => {
     const allCountries = Country.getAllCountries();
 
     const filtered = allCountries.filter(
-      (c) => c.name !== "Dominican Republic" && c.name !== "Puerto Rico"
+      (c) => c.name !== "Dominican Republic" && c.name !== "Puerto Rico",
     );
 
     setCountries(filtered);
@@ -143,7 +142,6 @@ const QuotationForm1 = () => {
     try {
       setUploadingStatus((prev) => ({ ...prev, [documentKey]: true }));
 
-      const token = localStorage.getItem("access_token");
       const body = {
         guard_email: formData.email || "",
         filename: file.name,
@@ -153,7 +151,7 @@ const QuotationForm1 = () => {
       const res = await fetch(`${BaseURl}/${UploadDocs}`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(body),
       });
@@ -277,6 +275,7 @@ const QuotationForm1 = () => {
         toast.error("Please upload again Resume.");
       } finally {
         setUploadingStatus((prev) => ({ ...prev, resume: false }));
+        e.target.value = "";
       }
     })();
   };
@@ -321,14 +320,23 @@ const QuotationForm1 = () => {
       }
 
       try {
-        const s3Url = await presignAndUpload(file, "verificationVideo", "video");
+        const s3Url = await presignAndUpload(
+          file,
+          "verificationVideo",
+          "video",
+        );
         setFormData((prev) => ({ ...prev, verificationVideo: s3Url }));
-        setUploadedFileNames((prev) => ({ ...prev, verificationVideo: file.name }));
+        setUploadedFileNames((prev) => ({
+          ...prev,
+          verificationVideo: file.name,
+        }));
         setFileUploadErrors((prev) => ({ ...prev, verificationVideo: false }));
         toast.success("Video uploaded");
       } catch (err) {
         console.error(err);
         toast.error("Please upload again Verification Video.");
+      } finally {
+        e.target.value = "";
       }
     })();
   };
@@ -351,9 +359,15 @@ const QuotationForm1 = () => {
       firewatch_certificate: "",
       verificationVideo: "",
     });
-    if (fileInputRef.current) {
-      fileInputRef.current.value = null;
-    }
+
+    // Clear all file input refs
+    if (resumeInputRef.current) resumeInputRef.current.value = null;
+    if (imageInputRef.current) imageInputRef.current.value = null;
+    if (verificationVideoInputRef.current)
+      verificationVideoInputRef.current.value = null;
+    Object.values(refs).forEach((ref) => {
+      if (ref.current) ref.current.value = null;
+    });
   };
 
   const handleCodeChange = (e) => {
@@ -365,7 +379,7 @@ const QuotationForm1 = () => {
     setSelectedCountry(countryIsoCode);
 
     const selectedCountryData = countries.find(
-      (c) => c.isoCode === countryIsoCode
+      (c) => c.isoCode === countryIsoCode,
     );
     if (selectedCountryData) {
       setSelectedCode(`+${selectedCountryData.phonecode}`);
@@ -378,7 +392,7 @@ const QuotationForm1 = () => {
         ([stateName, stateData]) => ({
           isoCode: stateData.short_code,
           name: stateName,
-        })
+        }),
       );
       setStates(usStates);
     } else {
@@ -420,8 +434,6 @@ const QuotationForm1 = () => {
       return;
     }
 
-
-
     if (!formData.resume) {
       alert("Resume file is required.");
       return;
@@ -443,7 +455,10 @@ const QuotationForm1 = () => {
     if (
       !securityLicenseOptional &&
       (!formData.security_guard_license ||
-        (typeof formData.security_guard_license === "object" && !formData.security_guard_license.s3_url && (!formData.security_guard_license.files || formData.security_guard_license.files.length === 0)))
+        (typeof formData.security_guard_license === "object" &&
+          !formData.security_guard_license.s3_url &&
+          (!formData.security_guard_license.files ||
+            formData.security_guard_license.files.length === 0)))
     ) {
       missingFiles.push("Security Guard License");
       errorStates.securityLicense = true;
@@ -451,7 +466,10 @@ const QuotationForm1 = () => {
 
     if (
       !formData.driver_license ||
-      (typeof formData.driver_license === "object" && !formData.driver_license.s3_url && (!formData.driver_license.files || formData.driver_license.files.length === 0))
+      (typeof formData.driver_license === "object" &&
+        !formData.driver_license.s3_url &&
+        (!formData.driver_license.files ||
+          formData.driver_license.files.length === 0))
     ) {
       missingFiles.push("Driver License");
       errorStates.driverLicense = true;
@@ -487,7 +505,10 @@ const QuotationForm1 = () => {
           block: "center",
         });
         driverLicenseRef.current.focus();
-      } else if (errorStates.verificationVideo && verificationVideoRef.current) {
+      } else if (
+        errorStates.verificationVideo &&
+        verificationVideoRef.current
+      ) {
         verificationVideoRef.current.scrollIntoView({
           behavior: "smooth",
           block: "center",
@@ -514,7 +535,7 @@ const QuotationForm1 = () => {
     const formPayload = new FormData();
 
     // Append form data fields
-  
+
     formPayload.append("email", formData.email);
     formPayload.append("s3_guard_id", formData.email);
     formPayload.append("first_name", formData.firstName);
@@ -564,7 +585,10 @@ const QuotationForm1 = () => {
 
     if (formData.verificationVideo) {
       if (typeof formData.verificationVideo === "string") {
-        formPayload.append("verification_video_s3_url", formData.verificationVideo);
+        formPayload.append(
+          "verification_video_s3_url",
+          formData.verificationVideo,
+        );
       } else {
         formPayload.append("verification_video", formData.verificationVideo);
       }
@@ -573,8 +597,14 @@ const QuotationForm1 = () => {
     // driver_license
     if (formData.driver_license) {
       if (formData.driver_license.s3_url) {
-        formPayload.append("driver_license_s3_url", formData.driver_license.s3_url);
-      } else if (formData.driver_license.files && formData.driver_license.files.length > 0) {
+        formPayload.append(
+          "driver_license_s3_url",
+          formData.driver_license.s3_url,
+        );
+      } else if (
+        formData.driver_license.files &&
+        formData.driver_license.files.length > 0
+      ) {
         formPayload.append("driver_license", formData.driver_license.files[0]);
       }
     }
@@ -582,18 +612,36 @@ const QuotationForm1 = () => {
     // security_guard_license
     if (formData.security_guard_license) {
       if (formData.security_guard_license.s3_url) {
-        formPayload.append("security_guard_license_s3_url", formData.security_guard_license.s3_url);
-      } else if (formData.security_guard_license.files && formData.security_guard_license.files.length > 0) {
-        formPayload.append("security_guard_license", formData.security_guard_license.files[0]);
+        formPayload.append(
+          "security_guard_license_s3_url",
+          formData.security_guard_license.s3_url,
+        );
+      } else if (
+        formData.security_guard_license.files &&
+        formData.security_guard_license.files.length > 0
+      ) {
+        formPayload.append(
+          "security_guard_license",
+          formData.security_guard_license.files[0],
+        );
       }
     }
 
     // firewatch_certificate
     if (formData.firewatch_certificate) {
       if (formData.firewatch_certificate.s3_url) {
-        formPayload.append("firewatch_certificate_s3_url", formData.firewatch_certificate.s3_url);
-      } else if (formData.firewatch_certificate.files && formData.firewatch_certificate.files.length > 0) {
-        formPayload.append("firewatch_certificate", formData.firewatch_certificate.files[0]);
+        formPayload.append(
+          "firewatch_certificate_s3_url",
+          formData.firewatch_certificate.s3_url,
+        );
+      } else if (
+        formData.firewatch_certificate.files &&
+        formData.firewatch_certificate.files.length > 0
+      ) {
+        formPayload.append(
+          "firewatch_certificate",
+          formData.firewatch_certificate.files[0],
+        );
       }
     }
 
@@ -650,7 +698,7 @@ const QuotationForm1 = () => {
       const filtered = files.filter((file) => {
         if (!allowedExtensions.test(file.name)) {
           alert(
-            `Invalid file type for ${file.name}. Allowed formats: JPG, JPEG only.`
+            `Invalid file type for ${file.name}. Allowed formats: JPG, JPEG only.`,
           );
           return false;
         }
@@ -674,14 +722,21 @@ const QuotationForm1 = () => {
       if (documentKey === "headshot_image") {
         // Upload first headshot only
         try {
-          const s3Url = await presignAndUpload(processedFiles[0], "headshot_image", "headshot-image");
+          const s3Url = await presignAndUpload(
+            processedFiles[0],
+            "headshot_image",
+            "headshot-image",
+          );
           setFormData((prev) => ({
             ...prev,
             images: [s3Url], // store s3 url
             imagePreviews: previews,
             originalImageNames: processedFiles.map((item) => item.name),
           }));
-          setUploadedFileNames((prev) => ({ ...prev, headshot_image: processedFiles[0].name }));
+          setUploadedFileNames((prev) => ({
+            ...prev,
+            headshot_image: processedFiles[0].name,
+          }));
           setFileUploadErrors((prev) => ({ ...prev, headshot: false }));
           toast.success("Headshot uploaded");
         } catch (err) {
@@ -697,7 +752,11 @@ const QuotationForm1 = () => {
         };
         const folderName = folderMap[documentKey] || "documents";
         try {
-          const s3Url = await presignAndUpload(processedFiles[0], documentKey, folderName);
+          const s3Url = await presignAndUpload(
+            processedFiles[0],
+            documentKey,
+            folderName,
+          );
           setFormData((prev) => ({
             ...prev,
             [documentKey]: {
@@ -706,10 +765,16 @@ const QuotationForm1 = () => {
               originalNames: processedFiles.map((item) => item.name),
             },
           }));
-          setUploadedFileNames((prev) => ({ ...prev, [documentKey]: processedFiles[0].name }));
+          setUploadedFileNames((prev) => ({
+            ...prev,
+            [documentKey]: processedFiles[0].name,
+          }));
 
           if (documentKey === "security_guard_license") {
-            setFileUploadErrors((prev) => ({ ...prev, securityLicense: false }));
+            setFileUploadErrors((prev) => ({
+              ...prev,
+              securityLicense: false,
+            }));
           } else if (documentKey === "driver_license") {
             setFileUploadErrors((prev) => ({ ...prev, driverLicense: false }));
           }
@@ -722,7 +787,9 @@ const QuotationForm1 = () => {
             driver_license: "Driver License",
             firewatch_certificate: "Firewatch Certificate",
           };
-          toast.error(`Please upload again ${documentNames[documentKey] || "Document"}.`);
+          toast.error(
+            `Please upload again ${documentNames[documentKey] || "Document"}.`,
+          );
         }
       }
     } catch (error) {
@@ -733,11 +800,14 @@ const QuotationForm1 = () => {
         ...prev,
         [documentKey]: false,
       }));
+      e.target.value = "";
     }
   };
 
   const activeUploadKey =
-    Object.entries(uploadingStatus).find(([, isUploading]) => isUploading)?.[0] || null;
+    Object.entries(uploadingStatus).find(
+      ([, isUploading]) => isUploading,
+    )?.[0] || null;
   const isAnyDocumentUploading = Boolean(activeUploadKey);
   const uploadMessageMap = {
     resume: "Uploading Resume..",
@@ -757,39 +827,11 @@ const QuotationForm1 = () => {
           <div className="loader"></div>
         </div>
       )}
-      {isAnyDocumentUploading && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            zIndex: 2000,
-            backgroundColor: "rgba(0, 0, 0, 0.35)",
-            backdropFilter: "blur(4px)",
-            WebkitBackdropFilter: "blur(4px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <ThreeDot
-            variant="pulsate"
-            color="#32cd32"
-            size="large"
-            text={activeUploadMessage}
-            textColor="#181515"
-          />
-        </div>
-      )}
       <ToastContainer position="top-right" autoClose={3000} />
 
       <div
         className="d-flex align-items-center justify-content-center min-vh-100 bg-light quote-form-wrapper"
         style={{
-          filter: isAnyDocumentUploading ? "blur(2px)" : "none",
-          pointerEvents: isAnyDocumentUploading ? "none" : "auto",
           transition: "filter 0.2s ease",
         }}
       >
@@ -800,10 +842,7 @@ const QuotationForm1 = () => {
             style={{ width: "80vw", maxWidth: "1000px" }}
           >
             <header className="mb-5">
-              <a
-                className="d-inline-block"
-                style={{ maxWidth: "232px" }}
-              >
+              <a className="d-inline-block" style={{ maxWidth: "232px" }}>
                 <img src={logo} alt="Logo" className="img-fluid" />
               </a>
             </header>
@@ -857,15 +896,35 @@ const QuotationForm1 = () => {
               <div className="d-flex flex-wrap gap-2 align-items-center">
                 <button
                   type="button"
-                  className="btn btn-light border d-flex align-items-center"
+                  className={`btn btn-light d-flex align-items-center ${formData.resume ? "border-success" : "border"
+                    }`}
                   onClick={() => openFilePicker(resumeInputRef)}
+                  disabled={uploadingStatus.resume}
+                  style={{
+                    borderColor: formData.resume ? "#198754" : undefined,
+                    borderWidth: formData.resume ? "2px" : "1px",
+                  }}
                 >
-                  <FaUpload className="me-2" />
-                  My computer
+                  {uploadingStatus.resume ? (
+                    <ThreeDot
+                      variant="pulsate"
+                      color="#32cd32"
+                      size="small"
+                      text="Uploading"
+                      textColor="#181515"
+                    />
+                  ) : (
+                    <>
+                      <FaUpload className="me-2" />
+                      My computer
+                    </>
+                  )}
                 </button>
                 {(uploadingStatus.resume || uploadedFileNames.resume) && (
                   <span
-                    className={uploadingStatus.resume ? "text-muted" : "text-success"}
+                    className={
+                      uploadingStatus.resume ? "text-muted" : "text-success"
+                    }
                     style={{ fontSize: "12px" }}
                   >
                     {uploadingStatus.resume
@@ -882,7 +941,6 @@ const QuotationForm1 = () => {
                   License Number<span className="text-danger">*</span>
                 </label>
                 <input
-                 
                   name="license_number"
                   className="form-control"
                   value={formData.license_number}
@@ -890,7 +948,6 @@ const QuotationForm1 = () => {
                   placeholder="Enter license number"
                   required
                 />
-
               </div>
 
               <div className="col-md-3 pb-3">
@@ -912,8 +969,9 @@ const QuotationForm1 = () => {
             <div className="card p-3 mb-4">
               <h6 className="mb-1 fw-semibold">
                 Documents & Credentials: (Please upload each of the documents /
-                images (JPG, JPEG formats only, max 2MB) requested below if you have the certifications. Failing
-                to do so may delay or deny processing of your application)
+                images (JPG, JPEG formats only, max 2MB) requested below if you
+                have the certifications. Failing to do so may delay or deny
+                processing of your application)
               </h6>
 
               <input
@@ -943,42 +1001,53 @@ const QuotationForm1 = () => {
                   <button
                     ref={headshotRef}
                     type="button"
-                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${fileUploadErrors.headshot
-                        ? "border-danger"
-                        : "border-danger"
+                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${formData.images && formData.images.length > 0
+                      ? "border-success"
+                      : "border-danger"
                       }`}
                     onClick={() => openFilePicker(imageInputRef)}
                     style={{
-                      filter: uploadingStatus.headshot_image ? "blur(2px)" : "none",
-                      pointerEvents: uploadingStatus.headshot_image ? "none" : "auto",
-                      opacity: uploadingStatus.headshot_image ? 0.8 : 1,
-                      border: fileUploadErrors.headshot
-                        ? "2px solid #dc3545"
-                        : "1px solid #dc3545",
-                      boxShadow: fileUploadErrors.headshot
-                        ? "0 0 0 0.2rem rgba(220, 53, 69, 0.25)"
+                      filter: uploadingStatus.headshot_image
+                        ? "blur(2px)"
                         : "none",
+                      pointerEvents: uploadingStatus.headshot_image
+                        ? "none"
+                        : "auto",
+                      opacity: uploadingStatus.headshot_image ? 0.8 : 1,
+                      border:
+                        formData.images && formData.images.length > 0
+                          ? "2px solid #198754"
+                          : fileUploadErrors.headshot
+                            ? "2px solid #dc3545"
+                            : "1px solid #dc3545",
+                      boxShadow:
+                        formData.images && formData.images.length > 0
+                          ? "0 0 0 0.2rem rgba(25, 135, 84, 0.25)"
+                          : fileUploadErrors.headshot
+                            ? "0 0 0 0.2rem rgba(220, 53, 69, 0.25)"
+                            : "none",
                     }}
                   >
                     <FaUpload className="me-2" />
                     {uploadingStatus.headshot_image ? (
-                      <>
-                        Uploading...
-                        <span className="text-danger ms-1">*</span>
-                      </>
+                      <ThreeDot
+                        variant="pulsate"
+                        color="#32cd32"
+                        size="small"
+                        text="Uploading"
+                        textColor="#181515"
+                      />
                     ) : (
                       <>
-                        Upload HeadShot Image <span className="text-danger">*</span>
+                        Upload HeadShot Image{" "}
+                        <span className="text-danger">*</span>
                       </>
                     )}
                   </button>
 
                   <div className="d-flex flex-column doc-upload-text">
                     {uploadingStatus.headshot_image && (
-                      <span
-                        className="text-muted"
-                        style={{ fontSize: "12px" }}
-                      >
+                      <span className="text-muted" style={{ fontSize: "12px" }}>
                         Uploading...
                       </span>
                     )}
@@ -989,7 +1058,8 @@ const QuotationForm1 = () => {
                       >
                         Selected:{" "}
                         {uploadedFileNames.headshot_image ||
-                          (formData.originalImageNames && formData.originalImageNames[0]
+                          (formData.originalImageNames &&
+                            formData.originalImageNames[0]
                             ? formData.originalImageNames[0]
                             : "Document uploaded")}
                       </span>
@@ -1009,7 +1079,10 @@ const QuotationForm1 = () => {
                   <button
                     ref={securityLicenseRef}
                     type="button"
-                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${fileUploadErrors.securityLicense
+                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${formData.security_guard_license &&
+                      formData.security_guard_license.s3_url
+                      ? "border-success"
+                      : fileUploadErrors.securityLicense
                         ? "border-danger"
                         : securityLicenseOptional
                           ? "border-secondary"
@@ -1017,27 +1090,40 @@ const QuotationForm1 = () => {
                       }`}
                     onClick={() => openFilePicker(refs.security_guard_license)}
                     style={{
-                      filter: uploadingStatus.security_guard_license ? "blur(2px)" : "none",
-                      pointerEvents: uploadingStatus.security_guard_license ? "none" : "auto",
-                      opacity: uploadingStatus.security_guard_license ? 0.8 : 1,
-                      border: fileUploadErrors.securityLicense
-                        ? "2px solid #dc3545"
-                        : securityLicenseOptional
-                          ? "1px solid #6c757d"
-                          : "1px solid #dc3545",
-                      boxShadow: fileUploadErrors.securityLicense
-                        ? "0 0 0 0.2rem rgba(220, 53, 69, 0.25)"
+                      filter: uploadingStatus.security_guard_license
+                        ? "blur(2px)"
                         : "none",
+                      pointerEvents: uploadingStatus.security_guard_license
+                        ? "none"
+                        : "auto",
+                      opacity: uploadingStatus.security_guard_license ? 0.8 : 1,
+                      border:
+                        formData.security_guard_license &&
+                          formData.security_guard_license.s3_url
+                          ? "2px solid #198754"
+                          : fileUploadErrors.securityLicense
+                            ? "2px solid #dc3545"
+                            : securityLicenseOptional
+                              ? "1px solid #6c757d"
+                              : "1px solid #dc3545",
+                      boxShadow:
+                        formData.security_guard_license &&
+                          formData.security_guard_license.s3_url
+                          ? "0 0 0 0.2rem rgba(25, 135, 84, 0.25)"
+                          : fileUploadErrors.securityLicense
+                            ? "0 0 0 0.2rem rgba(220, 53, 69, 0.25)"
+                            : "none",
                     }}
                   >
                     <FaUpload className="me-2" />
                     {uploadingStatus.security_guard_license ? (
-                      <>
-                        Uploading...
-                        {!securityLicenseOptional && (
-                          <span className="text-danger ms-1">*</span>
-                        )}
-                      </>
+                      <ThreeDot
+                        variant="pulsate"
+                        color="#32cd32"
+                        size="small"
+                        text="Uploading"
+                        textColor="#181515"
+                      />
                     ) : (
                       <>
                         Upload Security Guard License{" "}
@@ -1050,10 +1136,7 @@ const QuotationForm1 = () => {
 
                   <div className="d-flex flex-column doc-upload-text">
                     {uploadingStatus.security_guard_license && (
-                      <span
-                        className="text-muted"
-                        style={{ fontSize: "12px" }}
-                      >
+                      <span className="text-muted" style={{ fontSize: "12px" }}>
                         Uploading...
                       </span>
                     )}
@@ -1084,9 +1167,10 @@ const QuotationForm1 = () => {
                         >
                           Selected:{" "}
                           {uploadedFileNames.security_guard_license ||
-                          (formData.security_guard_license.originalNames && formData.security_guard_license.originalNames[0]
-                            ? formData.security_guard_license.originalNames[0]
-                            : "Document uploaded")}
+                            (formData.security_guard_license.originalNames &&
+                              formData.security_guard_license.originalNames[0]
+                              ? formData.security_guard_license.originalNames[0]
+                              : "Document uploaded")}
                         </span>
                       )}
 
@@ -1106,42 +1190,57 @@ const QuotationForm1 = () => {
                   <button
                     ref={driverLicenseRef}
                     type="button"
-                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${fileUploadErrors.driverLicense
+                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${formData.driver_license && formData.driver_license.s3_url
+                      ? "border-success"
+                      : fileUploadErrors.driverLicense
                         ? "border-danger"
                         : "border-danger"
                       }`}
                     onClick={() => openFilePicker(refs.driver_license)}
                     style={{
-                      filter: uploadingStatus.driver_license ? "blur(2px)" : "none",
-                      pointerEvents: uploadingStatus.driver_license ? "none" : "auto",
-                      opacity: uploadingStatus.driver_license ? 0.8 : 1,
-                      border: fileUploadErrors.driverLicense
-                        ? "2px solid #dc3545"
-                        : "1px solid #dc3545",
-                      boxShadow: fileUploadErrors.driverLicense
-                        ? "0 0 0 0.2rem rgba(220, 53, 69, 0.25)"
+                      filter: uploadingStatus.driver_license
+                        ? "blur(2px)"
                         : "none",
+                      pointerEvents: uploadingStatus.driver_license
+                        ? "none"
+                        : "auto",
+                      opacity: uploadingStatus.driver_license ? 0.8 : 1,
+                      border:
+                        formData.driver_license &&
+                          formData.driver_license.s3_url
+                          ? "2px solid #198754"
+                          : fileUploadErrors.driverLicense
+                            ? "2px solid #dc3545"
+                            : "1px solid #dc3545",
+                      boxShadow:
+                        formData.driver_license &&
+                          formData.driver_license.s3_url
+                          ? "0 0 0 0.2rem rgba(25, 135, 84, 0.25)"
+                          : fileUploadErrors.driverLicense
+                            ? "0 0 0 0.2rem rgba(220, 53, 69, 0.25)"
+                            : "none",
                     }}
                   >
                     <FaUpload className="me-2" />
                     {uploadingStatus.driver_license ? (
-                      <>
-                        Uploading...
-                        <span className="text-danger ms-1">*</span>
-                      </>
+                      <ThreeDot
+                        variant="pulsate"
+                        color="#32cd32"
+                        size="small"
+                        text="Uploading"
+                        textColor="#181515"
+                      />
                     ) : (
                       <>
-                        Upload Driver License <span className="text-danger">*</span>
+                        Upload Driver License{" "}
+                        <span className="text-danger">*</span>
                       </>
                     )}
                   </button>
 
                   <div className="d-flex flex-column doc-upload-text">
                     {uploadingStatus.driver_license && (
-                      <span
-                        className="text-muted"
-                        style={{ fontSize: "12px" }}
-                      >
+                      <span className="text-muted" style={{ fontSize: "12px" }}>
                         Uploading...
                       </span>
                     )}
@@ -1151,8 +1250,11 @@ const QuotationForm1 = () => {
                           className="text-success d-flex align-items-center"
                           style={{ fontSize: "12px" }}
                         >
-                          Selected: {formData.driver_license.originalNames && formData.driver_license.originalNames[0]
-                            ? (uploadedFileNames.driver_license || formData.driver_license.originalNames[0])
+                          Selected:{" "}
+                          {formData.driver_license.originalNames &&
+                            formData.driver_license.originalNames[0]
+                            ? uploadedFileNames.driver_license ||
+                            formData.driver_license.originalNames[0]
                             : "Document uploaded"}
                         </span>
                       )}
@@ -1170,17 +1272,41 @@ const QuotationForm1 = () => {
                 <div className="doc-upload-row">
                   <button
                     type="button"
-                    className="btn btn-light border d-flex align-items-center doc-upload-btn"
+                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${formData.firewatch_certificate &&
+                      formData.firewatch_certificate.s3_url
+                      ? "border-success"
+                      : "border"
+                      }`}
                     onClick={() => openFilePicker(refs.firewatch_certificate)}
                     style={{
-                      filter: uploadingStatus.firewatch_certificate ? "blur(2px)" : "none",
-                      pointerEvents: uploadingStatus.firewatch_certificate ? "none" : "auto",
+                      filter: uploadingStatus.firewatch_certificate
+                        ? "blur(2px)"
+                        : "none",
+                      pointerEvents: uploadingStatus.firewatch_certificate
+                        ? "none"
+                        : "auto",
                       opacity: uploadingStatus.firewatch_certificate ? 0.8 : 1,
+                      border:
+                        formData.firewatch_certificate &&
+                          formData.firewatch_certificate.s3_url
+                          ? "2px solid #198754"
+                          : "1px solid #dee2e6",
+                      boxShadow:
+                        formData.firewatch_certificate &&
+                          formData.firewatch_certificate.s3_url
+                          ? "0 0 0 0.2rem rgba(25, 135, 84, 0.25)"
+                          : "none",
                     }}
                   >
                     <FaUpload className="me-2" />
                     {uploadingStatus.firewatch_certificate ? (
-                      <>Uploading...</>
+                      <ThreeDot
+                        variant="pulsate"
+                        color="#32cd32"
+                        size="small"
+                        text="Uploading"
+                        textColor="#181515"
+                      />
                     ) : (
                       <>Upload Firewatch Certificate</>
                     )}
@@ -1188,10 +1314,7 @@ const QuotationForm1 = () => {
 
                   <div className="d-flex flex-column doc-upload-text">
                     {uploadingStatus.firewatch_certificate && (
-                      <span
-                        className="text-muted"
-                        style={{ fontSize: "12px" }}
-                      >
+                      <span className="text-muted" style={{ fontSize: "12px" }}>
                         Uploading...
                       </span>
                     )}
@@ -1203,7 +1326,8 @@ const QuotationForm1 = () => {
                         >
                           Selected:{" "}
                           {uploadedFileNames.firewatch_certificate ||
-                            (formData.firewatch_certificate.originalNames && formData.firewatch_certificate.originalNames[0]
+                            (formData.firewatch_certificate.originalNames &&
+                              formData.firewatch_certificate.originalNames[0]
                               ? formData.firewatch_certificate.originalNames[0]
                               : "Document uploaded")}
                         </span>
@@ -1223,29 +1347,40 @@ const QuotationForm1 = () => {
                   <button
                     ref={verificationVideoRef}
                     type="button"
-                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${fileUploadErrors.verificationVideo
-                        ? "border-danger"
-                        : "border-danger"
+                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${formData.verificationVideo
+                      ? "border-success"
+                      : "border-danger"
                       }`}
                     onClick={() => openFilePicker(verificationVideoInputRef)}
                     style={{
-                      filter: uploadingStatus.verificationVideo ? "blur(2px)" : "none",
-                      pointerEvents: uploadingStatus.verificationVideo ? "none" : "auto",
-                      opacity: uploadingStatus.verificationVideo ? 0.8 : 1,
-                      border: fileUploadErrors.verificationVideo
-                        ? "2px solid #dc3545"
-                        : "1px solid #dc3545",
-                      boxShadow: fileUploadErrors.verificationVideo
-                        ? "0 0 0 0.2rem rgba(220, 53, 69, 0.25)"
+                      filter: uploadingStatus.verificationVideo
+                        ? "blur(2px)"
                         : "none",
+                      pointerEvents: uploadingStatus.verificationVideo
+                        ? "none"
+                        : "auto",
+                      opacity: uploadingStatus.verificationVideo ? 0.8 : 1,
+                      border: formData.verificationVideo
+                        ? "2px solid #198754"
+                        : fileUploadErrors.verificationVideo
+                          ? "2px solid #dc3545"
+                          : "1px solid #dc3545",
+                      boxShadow: formData.verificationVideo
+                        ? "0 0 0 0.2rem rgba(25, 135, 84, 0.25)"
+                        : fileUploadErrors.verificationVideo
+                          ? "0 0 0 0.2rem rgba(220, 53, 69, 0.25)"
+                          : "none",
                     }}
                   >
                     <FaUpload className="me-2" />
                     {uploadingStatus.verificationVideo ? (
-                      <>
-                        Uploading...
-                        <span className="text-danger ms-1">*</span>
-                      </>
+                      <ThreeDot
+                        variant="pulsate"
+                        color="#32cd32"
+                        size="small"
+                        text="Uploading"
+                        textColor="#181515"
+                      />
                     ) : (
                       <>
                         Upload Verification Video{" "}
@@ -1256,21 +1391,21 @@ const QuotationForm1 = () => {
 
                   <div className="d-flex flex-column doc-upload-text">
                     {uploadingStatus.verificationVideo && (
-                      <span
-                        className="text-muted"
-                        style={{ fontSize: "12px" }}
-                      >
+                      <span className="text-muted" style={{ fontSize: "12px" }}>
                         Uploading...
                       </span>
                     )}
-                    {(formData.verificationVideo || uploadedFileNames.verificationVideo) && (
-                      <span
-                        className="text-success"
-                        style={{ fontSize: "12px" }}
-                      >
-                        Selected: {uploadedFileNames.verificationVideo || "Document uploaded"}
-                      </span>
-                    )}
+                    {(formData.verificationVideo ||
+                      uploadedFileNames.verificationVideo) && (
+                        <span
+                          className="text-success"
+                          style={{ fontSize: "12px" }}
+                        >
+                          Selected:{" "}
+                          {uploadedFileNames.verificationVideo ||
+                            "Document uploaded"}
+                        </span>
+                      )}
                     {fileUploadErrors.verificationVideo && (
                       <span
                         className="text-danger"
@@ -1296,7 +1431,9 @@ const QuotationForm1 = () => {
                     <div className="card mt-3 p-4 bg-light border">
                       <div className="mb-2">
                         <p className="mb-3">
-                          Please record a front-facing video (15–30 seconds) while wearing a black button-up shirt or a black 3-button polo.
+                          Please record a front-facing video (15–30 seconds)
+                          while wearing a black button-up shirt or a black
+                          3-button polo.
                         </p>
                         <p className="mb-2 fw-semibold">
                           In the video, you MUST:
@@ -1316,8 +1453,14 @@ const QuotationForm1 = () => {
                             Show your security license on camera and mention the
                             license type
                           </li>
-                          <li>Make sure the video is front-facing (camera directly facing you)</li>
-                          <li>Upload the video in one of the allowed formats: MP4 or MOV</li>
+                          <li>
+                            Make sure the video is front-facing (camera directly
+                            facing you)
+                          </li>
+                          <li>
+                            Upload the video in one of the allowed formats: MP4
+                            or MOV
+                          </li>
                           <li>The video should be less than 5MB</li>
                         </ul>
                       </div>
@@ -1332,10 +1475,10 @@ const QuotationForm1 = () => {
                     }}
                   >
                     <p className="mb-0" style={{ fontSize: "14px" }}>
-                      <strong>Note:</strong> Please upload all required documents
-                      and the verification video correctly. Do not upload
-                      unnecessary or incorrect files. If the wrong documents are
-                      uploaded, your application may be rejected.
+                      <strong>Note:</strong> Please upload all required
+                      documents and the verification video correctly. Do not
+                      upload unnecessary or incorrect files. If the wrong
+                      documents are uploaded, your application may be rejected.
                     </p>
                   </div>
                 </div>
