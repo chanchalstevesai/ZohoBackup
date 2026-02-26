@@ -37,11 +37,12 @@ export const NotApprovedListComponent = () => {
 
   const loadLocationFilters = async (country, state) => {
     try {
+      // pass values only when provided; the thunk will drop empties
       const params = {
         status: "not approved",
-        country: country || "",
-        state: state || "",
       };
+      if (country) params.country = country;
+      if (state) params.state = state;
 
       const res = await dispatch(GetCountryStateApi(params)).unwrap();
 

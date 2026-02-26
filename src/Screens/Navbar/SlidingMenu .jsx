@@ -45,6 +45,11 @@ export const SlidingMenu = () => {
       label: "Token Generator",
       icon: "bi bi-shield-lock",
     },
+      {
+      to: "/auto-assignment",
+      label: "Auto Assignment",
+      icon: "bi bi-shield-lock",
+    },
 
     {
       label: "Guard Shift Work",
@@ -61,7 +66,7 @@ export const SlidingMenu = () => {
     role === "member"
       ? menuItems.filter(
         (item) =>
-          item.label === "Reset Password" || item.label === "Guard Shift Work"
+          item.label === "Reset Password" || item.label === "Guard Shift Work"|| item.label === "Auto Assignment"
       )
       : menuItems;
   //console.log(filteredMenuItems, "filteredMenuItems");

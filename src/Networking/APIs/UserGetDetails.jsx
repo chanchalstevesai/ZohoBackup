@@ -62,12 +62,14 @@ export const GetCountryStateApi = createAsyncThunk(
   "get/countryStateList",
   async (params = {}, thunkAPI) => {
     try {
+      // only include non-empty query parameters to avoid sending
+      // country="" or state="" to the backend
+      const query = { status: params.status };
+      if (params.country) query.country = params.country;
+      if (params.state) query.state = params.state;
+
       const response = await axiosInstance.get("subcontractor/location", {
-        params: {
-          status: params.status,
-          country: params.country,
-          state: params.state,
-        },
+        params: query,
       });
 
       return response.data?.data || response.data;

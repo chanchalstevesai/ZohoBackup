@@ -1,6 +1,6 @@
-export const BaseURl = "https://api.securityguardbank.com";
+// export const BaseURl = "https://api.securityguardbank.com";
 
-//export const BaseURl = "https://499e-182-70-240-84.ngrok-free.app";
+export const BaseURl = "https://aabb-182-70-240-84.ngrok-free.app/";
 
 export const submitRegistration = "subcontractor/application"; //Submit subcontactor application
 
@@ -33,3 +33,9 @@ export const GuardShiftListEndpoint = "guard-shift/works";  //Get all entries
 export const GuardSwiftWorkView = "guard-shift/works";
 
 export const updateGuardSwiftWorkEndPoint = "guard-shift/work";
+
+
+// PREGI BACKEND TOKEN
+ export const prengibackendtoken = "prg_qX8FzK2w9M5JdL7P0cS6yA4rE3VnB1HUmT";
+ export const getAllInvoiceList = "https://api.jointopsus.com/prengi/invoice/list";
+ export const stopGuardAutomation = "https://api.jointopsus.com/prengi/stop-guard-assignment";

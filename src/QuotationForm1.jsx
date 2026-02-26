@@ -11,6 +11,27 @@ import { Country, State, City } from "country-state-city";
 import { US_STATE_CITY_DATA } from "./Component/staticData";
 import "./BasicForm.css";
 
+
+
+const ALLOWED_COUNTRIES = {
+  // North America
+  US: "United States",
+  CA: "Canada",
+  // South America
+  AR: "Argentina",
+  BO: "Bolivia",
+  BR: "Brazil",
+  CL: "Chile",
+  CO: "Colombia",
+  EC: "Ecuador",         
+  GY: "Guyana",
+  PY: "Paraguay",
+  PE: "Peru",
+  SR: "Suriname", 
+  UY: "Uruguay",
+  VE: "Venezuela",
+};
+
 const initialFormData = {
   email: "",
   firstName: "",
@@ -58,12 +79,7 @@ const QuotationForm1 = () => {
   const [showModal, setShowModal] = useState(false);
   const [showResumeError, setShowResumeError] = useState(false);
   const [showDisclaimer, setShowDisclaimer] = useState(false);
-  const [fileUploadErrors, setFileUploadErrors] = useState({
-    headshot: false,
-    securityLicense: false,
-    driverLicense: false,
-    verificationVideo: false,
-  });
+  const [fieldErrors, setFieldErrors] = useState({});
   const [securityLicenseOptional, setSecurityLicenseOptional] = useState(false);
 
   const openModal = () => setShowModal(true);
@@ -82,15 +98,23 @@ const QuotationForm1 = () => {
   const [cities, setCities] = useState([]);
   const [fastguardLoading, setFastguardLoading] = useState(false);
 
-  useEffect(() => {
-    const allCountries = Country.getAllCountries();
 
-    const filtered = allCountries.filter(
-      (c) => c.name !== "Dominican Republic" && c.name !== "Puerto Rico",
-    );
+useEffect(() => {
+  const allCountries = Country.getAllCountries();
+  console.log("All Countries:", allCountries);
 
-    setCountries(filtered);
-  }, []);
+  // Filter to only show USA, Canada, and South American countries
+  const filtered = allCountries.filter(
+    (country) => ALLOWED_COUNTRIES[country.isoCode]
+  );
+
+  console.log("Filtered Countries (USA, Canada, South America):", filtered);
+  setCountries(filtered);
+  
+  // Optional: Sort countries alphabetically by name
+  filtered.sort((a, b) => a.name.localeCompare(b.name));
+}, []);
+
 
   const refs = {
     security_guard_license: useRef(null),
@@ -135,6 +159,15 @@ const QuotationForm1 = () => {
     verificationVideo: "",
   });
 
+  // Clear a specific field error
+  const clearFieldError = (fieldName) => {
+    setFieldErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors[fieldName];
+      return newErrors;
+    });
+  };
+
   // Helper: request presigned URL from backend and PUT file to S3
   const presignAndUpload = async (file, documentKey, folderName = "") => {
     if (!file) throw new Error("No file provided");
@@ -166,7 +199,6 @@ const QuotationForm1 = () => {
       // PUT directly to S3
       const putRes = await fetch(uploadUrl, {
         method: "PUT",
-        // Content-Type header is optional depending on presign policy
         body: file,
       });
 
@@ -178,17 +210,170 @@ const QuotationForm1 = () => {
     }
   };
 
+// Add this helper function near the top of your component
+const capitalizeFirstLetterOnly = (text) => {
+  if (!text) return '';
+  
+  // Trim and convert to lowercase first, then capitalize first letter
+  const trimmed = text.trim().toLowerCase();
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+};
+
+// For names with multiple words (like full name)
+const capitalizeEachWordFirstLetter = (text) => {
+  if (!text) return '';
+  
+  // Split by spaces, capitalize first letter of each word, rest lowercase
+  return text
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+};
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
+    clearFieldError(name);
+
+    if (name === "email") {
+      const cleanedEmail = value.toLowerCase().replace(/\s/g, "");
+      setFormData((prev) => ({
+        ...prev,
+        email: cleanedEmail,
+      }));
+      return;
+    }
+
     if (name === "phone") {
-      // allow only numbers, max 10 digits
-      const digitsOnly = value.replace(/\D/g, "").slice(0, 10);
+      const countryName =
+        countries.find((c) => c.isoCode === selectedCountry)?.name || "";
+      const countryCode = selectedCode;
+
+      let digitsOnly = value.replace(/\D/g, "");
+
+      if (countryCode === "+975" || countryName === "Bhutan") {
+        digitsOnly = digitsOnly.slice(0, 8);
+      } else if (countryCode === "+91" || countryName === "India") {
+        digitsOnly = digitsOnly.slice(0, 10);
+      } else if (
+        countryCode === "+1" ||
+        countryName === "United States" ||
+        countryName === "Canada"
+      ) {
+        // US/Canada: 10 digits
+        digitsOnly = digitsOnly.slice(0, 10);
+      } else if (countryCode === "+44" || countryName === "United Kingdom") {
+        // UK: 10-11 digits typically
+        digitsOnly = digitsOnly.slice(0, 11);
+      } else {
+        // Default: max 15 digits (international standard)
+        digitsOnly = digitsOnly.slice(0, 15);
+      }
 
       setFormData((prev) => ({
         ...prev,
         phone: digitsOnly,
       }));
+      return;
+    }
+
+    if (name === "firstName" || name === "lastName" || name === "fullName") {
+      const sanitizedValue = value.replace(/[^a-zA-Z\s\-'.]/g, "");
+
+      const cleanedValue = sanitizedValue
+        .replace(/\s+/g, " ")
+        .replace(/-+/g, "-")
+        .replace(/\.+/g, ".")
+        .trimStart();
+
+      setFormData((prev) => ({
+        ...prev,
+        [name]: cleanedValue,
+      }));
+      return;
+    }
+
+    if (name === "address") {
+      const sanitizedValue = value.replace(/[^a-zA-Z0-9\s,.\-#/]/g, "");
+      const cleanedValue = sanitizedValue
+        .replace(/\s+/g, " ")
+        .replace(/,+/g, ",")
+        .replace(/\.+/g, ".")
+        .replace(/-+/g, "-")
+        .replace(/#+/g, "#")
+        .replace(/\/+/g, "/")
+        .trimStart();
+
+      setFormData((prev) => ({
+        ...prev,
+        address: cleanedValue,
+      }));
+      return;
+    }
+
+    if (name === "zipCode") {
+      // Get selected country name
+      const countryName =
+        countries.find((c) => c.isoCode === selectedCountry)?.name || "";
+        
+  if (countryName === "United States") {
+    const digitsOnly = value.replace(/\D/g, "");
+    setFormData((prev) => ({
+      ...prev,
+      zipCode: digitsOnly,
+    }));
+  }
+  else if (countryName === "Canada") {
+  // Allow alphanumeric and spaces, convert to uppercase
+  let cleaned = value.replace(/[^a-zA-Z0-9\s]/g, "").toUpperCase();
+  
+  // Remove extra spaces and ensure proper format
+  cleaned = cleaned.replace(/\s+/g, " ").trim();
+  
+  // Auto-insert space after 3rd character if not already present
+  if (cleaned.length > 3 && !cleaned.includes(" ")) {
+    cleaned = cleaned.slice(0, 3) + " " + cleaned.slice(3, 6);
+  }
+  
+  
+  setFormData((prev) => ({
+    ...prev,
+    zipCode: cleaned,
+  }));
+}
+
+    }
+
+    if (name === "license_number") {
+      const alphanumericOnly = value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+      setFormData((prev) => ({
+        ...prev,
+        license_number: alphanumericOnly,
+      }));
+      return;
+    }
+
+    if (name === "expiration_date") {
+      setFormData((prev) => ({
+        ...prev,
+        expiration_date: value,
+      }));
+
+      // Immediately validate if it's a past date
+      if (value) {
+        const selectedDate = new Date(value);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (selectedDate < today) {
+          setFieldErrors((prev) => ({
+            ...prev,
+            expiration_date: "Expiration date cannot be in the past.",
+          }));
+        }
+      }
       return;
     }
 
@@ -204,9 +389,8 @@ const QuotationForm1 = () => {
         }));
       } else if (name === "securityLicenseOptional") {
         setSecurityLicenseOptional(checked);
-
         if (checked) {
-          setFileUploadErrors((prev) => ({ ...prev, securityLicense: false }));
+          clearFieldError("security_guard_license");
         }
       } else {
         setFormData((prev) => ({
@@ -224,7 +408,10 @@ const QuotationForm1 = () => {
 
   const openFilePicker = (inputRef) => {
     if (!formData.email?.trim()) {
-      toast.error("Please enter email first.");
+      setFieldErrors((prev) => ({
+        ...prev,
+        email: "Please enter email first.",
+      }));
       return;
     }
     inputRef.current?.click();
@@ -233,10 +420,15 @@ const QuotationForm1 = () => {
   const handleFileChange = (e) => {
     (async () => {
       if (!formData.email?.trim()) {
-        toast.error("Please enter email first.");
+        setFieldErrors((prev) => ({
+          ...prev,
+          email: "Please enter email first.",
+        }));
         e.target.value = null;
         return;
       }
+
+      clearFieldError("resume");
 
       const file = e.target.files[0];
       if (!file) {
@@ -246,9 +438,10 @@ const QuotationForm1 = () => {
       }
 
       if (file.size > 2 * 1024 * 1024) {
-        toast.error("File is too large. Maximum size is 2MB.", {
-          position: "top-center",
-        });
+        setFieldErrors((prev) => ({
+          ...prev,
+          resume: "File is too large. Maximum size is 2MB.",
+        }));
         e.target.value = null;
         setFormData((prev) => ({ ...prev, resume: null }));
         setUploadedFileNames((prev) => ({ ...prev, resume: "" }));
@@ -257,7 +450,10 @@ const QuotationForm1 = () => {
 
       const allowedExtensions = /(\.doc|\.docx|\.pdf)$/i;
       if (!allowedExtensions.exec(file.name)) {
-        alert("Please upload resume in DOC, DOCX, PDF format.");
+        setFieldErrors((prev) => ({
+          ...prev,
+          resume: "Please upload resume in DOC, DOCX, PDF format.",
+        }));
         e.target.value = null;
         setFormData((prev) => ({ ...prev, resume: null }));
         setUploadedFileNames((prev) => ({ ...prev, resume: "" }));
@@ -272,7 +468,10 @@ const QuotationForm1 = () => {
         toast.success("Resume uploaded");
       } catch (err) {
         console.error(err);
-        toast.error("Please upload again Resume.");
+        setFieldErrors((prev) => ({
+          ...prev,
+          resume: "Please upload again Resume.",
+        }));
       } finally {
         setUploadingStatus((prev) => ({ ...prev, resume: false }));
         e.target.value = "";
@@ -283,16 +482,20 @@ const QuotationForm1 = () => {
   const handleVideoChange = (e) => {
     (async () => {
       if (!formData.email?.trim()) {
-        toast.error("Please enter email first.");
+        setFieldErrors((prev) => ({
+          ...prev,
+          email: "Please enter email first.",
+        }));
         e.target.value = null;
         return;
       }
+
+      clearFieldError("verificationVideo");
 
       const file = e.target.files[0];
       if (!file) {
         setFormData((prev) => ({ ...prev, verificationVideo: null }));
         setUploadedFileNames((prev) => ({ ...prev, verificationVideo: "" }));
-        setFileUploadErrors((prev) => ({ ...prev, verificationVideo: false }));
         return;
       }
 
@@ -300,22 +503,24 @@ const QuotationForm1 = () => {
       const allowedExtensions = /\.(mp4|mov|hevc)$/i;
 
       if (file.size > maxSizeInBytes) {
-        toast.error("Video is too large. Maximum size is 5MB.", {
-          position: "top-center",
-        });
+        setFieldErrors((prev) => ({
+          ...prev,
+          verificationVideo: "Video is too large. Maximum size is 5MB.",
+        }));
         e.target.value = null;
         setFormData((prev) => ({ ...prev, verificationVideo: null }));
         setUploadedFileNames((prev) => ({ ...prev, verificationVideo: "" }));
-        setFileUploadErrors((prev) => ({ ...prev, verificationVideo: true }));
         return;
       }
 
       if (!allowedExtensions.exec(file.name)) {
-        alert("Please upload video in mp4, mov, hevc.");
+        setFieldErrors((prev) => ({
+          ...prev,
+          verificationVideo: "Please upload video in mp4, mov, hevc.",
+        }));
         e.target.value = null;
         setFormData((prev) => ({ ...prev, verificationVideo: null }));
         setUploadedFileNames((prev) => ({ ...prev, verificationVideo: "" }));
-        setFileUploadErrors((prev) => ({ ...prev, verificationVideo: true }));
         return;
       }
 
@@ -330,11 +535,13 @@ const QuotationForm1 = () => {
           ...prev,
           verificationVideo: file.name,
         }));
-        setFileUploadErrors((prev) => ({ ...prev, verificationVideo: false }));
         toast.success("Video uploaded");
       } catch (err) {
         console.error(err);
-        toast.error("Please upload again Verification Video.");
+        setFieldErrors((prev) => ({
+          ...prev,
+          verificationVideo: "Please upload again Verification Video.",
+        }));
       } finally {
         e.target.value = "";
       }
@@ -343,6 +550,7 @@ const QuotationForm1 = () => {
 
   const handleCancel = () => {
     setFormData(initialFormData);
+    setFieldErrors({});
     setUploadingStatus({
       headshot_image: false,
       resume: false,
@@ -377,6 +585,9 @@ const QuotationForm1 = () => {
   const handleCountryChange = (e) => {
     const countryIsoCode = e.target.value;
     setSelectedCountry(countryIsoCode);
+    clearFieldError("country");
+    clearFieldError("state");
+    clearFieldError("city");
 
     const selectedCountryData = countries.find(
       (c) => c.isoCode === countryIsoCode,
@@ -395,6 +606,9 @@ const QuotationForm1 = () => {
         }),
       );
       setStates(usStates);
+       console.log("Number of US states:", usStates.length);
+    console.log("US States list:", usStates.map(state => state.name));
+
     } else {
       const statesList = State.getStatesOfCountry(countryIsoCode);
       setStates(statesList);
@@ -408,6 +622,8 @@ const QuotationForm1 = () => {
   const handleStateChange = (e) => {
     const stateIsoCode = e.target.value;
     setSelectedState(stateIsoCode);
+    clearFieldError("state");
+    clearFieldError("city");
 
     if (selectedCountry === "US") {
       const stateName = states.find((s) => s.isoCode === stateIsoCode)?.name;
@@ -423,122 +639,398 @@ const QuotationForm1 = () => {
 
   const handleCityChange = (e) => {
     setSelectedCity(e.target.value);
+    clearFieldError("city");
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const isValidEmail = (email) => {
+    const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return emailRegex.test(email);
+  };
 
+  const validateForm = () => {
+    const errors = {};
+    let isValid = true;
+
+    if (!formData.email?.trim()) {
+      errors.email = "Email is required.";
+      isValid = false;
+    } else {
+      const email = formData.email.trim();
+
+      // Simple email format check
+      if (!isValidEmail(email)) {
+        errors.email =
+          "Please enter a valid email address (e.g., name@domain.com).";
+        isValid = false;
+      }
+    }
+    // Phone validation
     const phoneDigitsOnly = formData.phone.replace(/\D/g, "");
+
     if (!/^\d{10}$/.test(phoneDigitsOnly)) {
-      alert("Cell phone number must be exactly 10 digits.");
-      return;
+      errors.phone = "Cell phone number must be exactly 10 digits.";
+      isValid = false;
     }
 
+    const countryName =
+      countries.find((c) => c.isoCode === selectedCountry)?.name || "";
+
+
+ 
+
+    // US/Canada phone validation
+     if (
+      selectedCode === "+1" ||
+      countryName === "United States" ||
+      countryName === "Canada"
+    ) {
+      const firstDigit = phoneDigitsOnly.charAt(0);
+      if (!/[2-9]/.test(firstDigit)) {
+        errors.phone = "US/Canada numbers must start with a digit between 2-9.";
+        isValid = false;
+      }
+    }
+
+//   else if (selectedCode === "+44" || countryName === "United Kingdom") {
+//   if (phoneDigitsOnly.length !== 10) {
+//     errors.phone = "UK mobile numbers must be 10 digits.";
+//     isValid = false;
+//   }
+// }
+
+    // First Name validation
+    if (!formData.firstName?.trim()) {
+      errors.firstName = "First Name is required.";
+      isValid = false;
+    } else {
+      // Check if firstName contains only letters, spaces, hyphens, apostrophes, and periods
+      if (!/^[a-zA-Z\s\-'.]+$/.test(formData.firstName)) {
+        errors.firstName =
+          "First Name can only contain letters, spaces, hyphens, and apostrophes.";
+        isValid = false;
+      }
+
+      // Check minimum length
+      if (formData.firstName.trim().length < 2) {
+        errors.firstName = "First Name must be at least 2 characters.";
+        isValid = false;
+      }
+
+      // Check maximum length
+      if (formData.firstName.length > 50) {
+        errors.firstName = "First Name must not exceed 50 characters.";
+        isValid = false;
+      }
+    }
+
+    // Last Name validation
+    if (!formData.lastName?.trim()) {
+      errors.lastName = "Last Name is required.";
+      isValid = false;
+    } else {
+      // Check if lastName contains only letters, spaces, hyphens, apostrophes, and periods
+      if (!/^[a-zA-Z\s\-'.]+$/.test(formData.lastName)) {
+        errors.lastName =
+          "Last Name can only contain letters, spaces, hyphens, and apostrophes.";
+        isValid = false;
+      }
+
+      // Check minimum length
+      if (formData.lastName.trim().length < 2) {
+        errors.lastName = "Last Name must be at least 2 characters.";
+        isValid = false;
+      }
+
+      // Check maximum length
+      if (formData.lastName.length > 50) {
+        errors.lastName = "Last Name must not exceed 50 characters.";
+        isValid = false;
+      }
+    }
+
+    // Full Name validation (for acknowledgment)
+    if (!formData.fullName?.trim()) {
+      errors.fullName = "Full Name is required.";
+      isValid = false;
+    } else {
+      // Check if fullName contains only letters, spaces, hyphens, apostrophes, and periods
+      if (!/^[a-zA-Z\s\-'.]+$/.test(formData.fullName)) {
+        errors.fullName =
+          "Full Name can only contain letters, spaces, hyphens, and apostrophes.";
+        isValid = false;
+      }
+
+      // Check minimum length
+      if (formData.fullName.trim().length < 3) {
+        errors.fullName = "Full Name must be at least 3 characters.";
+        isValid = false;
+      }
+    }
+
+    // Street Address validation
+    if (!formData.address?.trim()) {
+      errors.address = "Street Address is required.";
+      isValid = false;
+    } else {
+      // Check if address contains only allowed characters: letters, numbers, spaces, commas, periods, hyphens, #, /
+      if (!/^[a-zA-Z0-9\s,.\-#/]+$/.test(formData.address)) {
+        errors.address =
+          "Street Address can only contain letters, numbers, spaces, commas, periods, hyphens, #, and /.";
+        isValid = false;
+      }
+    }
+
+    // License Number validation
+    if (!formData.license_number?.trim()) {
+      errors.license_number = "License Number is required.";
+      isValid = false;
+    } else {
+      // Check if license number contains only alphanumeric characters
+      if (!/^[a-zA-Z0-9]+$/.test(formData.license_number)) {
+        errors.license_number =
+          "License Number must contain only letters and numbers (no special characters).";
+        isValid = false;
+      }
+
+      // Optional: Add minimum length validation
+      if (formData.license_number.length < 3) {
+        errors.license_number =
+          "License Number must be at least 3 characters long.";
+        isValid = false;
+      }
+    }
+
+    // Expiration Date validation
+    if (!formData.expiration_date) {
+      errors.expiration_date = "Expiration Date is required.";
+      isValid = false;
+    } else {
+      const selectedDate = new Date(formData.expiration_date);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0); 
+
+      if (selectedDate < today) {
+        errors.expiration_date =
+          "Expiration date cannot be in the past. Please select a current or future date.";
+        isValid = false;
+      }
+
+  
+    }
+
+
+    if (!formData.zipCode?.trim()) {
+      errors.zipCode = "Zip Code is required.";
+      isValid = false;
+    // } else {
+    //   // Canada specific validation - A1A 1A1 format
+    //    if (countryName === "Canada") {
+    //     const canadaZipRegex = /^[A-Za-z]\d[A-Za-z] \d[A-Za-z]\d$/;
+    //     if (!canadaZipRegex.test(formData.zipCode.toUpperCase())) {
+    //       errors.zipCode = "Canadian Postal Code must be in format: A1A 1A1";
+    //       isValid = false;
+    //     }
+    //   }
+        // US specific validation - numeric only (no length restriction)
+    if (countryName === "United States") {
+    const usZipRegex = /^\d+$/;
+    if (!usZipRegex.test(formData.zipCode)) {
+      errors.zipCode = "US ZIP Code must contain only numbers.";
+      isValid = false;
+    }
+  }
+ 
+    }
+
+    // Resume validation
     if (!formData.resume) {
-      alert("Resume file is required.");
-      return;
+      errors.resume = "Resume file is required.";
+      isValid = false;
     }
 
-    const missingFiles = [];
-    const errorStates = {
-      headshot: false,
-      securityLicense: false,
-      driverLicense: false,
-      verificationVideo: false,
-    };
-
+    // Headshot validation
     if (!formData.images || formData.images.length === 0) {
-      missingFiles.push("HeadShot Image");
-      errorStates.headshot = true;
+      errors.headshot = "HeadShot Image is required.";
+      isValid = false;
     }
 
+    // Security Guard License validation
     if (
       !securityLicenseOptional &&
       (!formData.security_guard_license ||
         (typeof formData.security_guard_license === "object" &&
-          !formData.security_guard_license.s3_url &&
-          (!formData.security_guard_license.files ||
-            formData.security_guard_license.files.length === 0)))
+          !formData.security_guard_license.s3_url))
     ) {
-      missingFiles.push("Security Guard License");
-      errorStates.securityLicense = true;
+      errors.security_guard_license = "Security Guard License is required.";
+      isValid = false;
     }
 
+    // Driver License validation
     if (
       !formData.driver_license ||
       (typeof formData.driver_license === "object" &&
-        !formData.driver_license.s3_url &&
-        (!formData.driver_license.files ||
-          formData.driver_license.files.length === 0))
+        !formData.driver_license.s3_url)
     ) {
-      missingFiles.push("Driver License");
-      errorStates.driverLicense = true;
+      errors.driver_license = "Driver License is required.";
+      isValid = false;
     }
 
+    // Verification Video validation
     if (!formData.verificationVideo) {
-      missingFiles.push("Verification Video");
-      errorStates.verificationVideo = true;
+      errors.verificationVideo = "Verification Video is required.";
+      isValid = false;
     }
 
-    if (missingFiles.length > 0) {
-      setFileUploadErrors(errorStates);
+    // Required text fields validation
+    const requiredFields = [
+      "email",
+      "firstName",
+      "lastName",
+      "address",
+      "zipCode",
+      "howHeard",
+      "onCallAcknowledge",
+      "hasSmartphone",
+      "canRespondAlerts",
+      "hasSecurityLicense",
+      "canPassBackgroundCheck",
+      "hasReliableTransport",
+      "unarmed",
+      "armed",
+      "english_language",
+      "gender",
+      "race",
+      "fullName",
+      "license_number",
+      "expiration_date",
+    ];
 
-      if (errorStates.headshot && headshotRef.current) {
-        headshotRef.current.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-        });
-        headshotRef.current.focus();
-      } else if (
-        errorStates.securityLicense &&
-        !securityLicenseOptional &&
-        securityLicenseRef.current
-      ) {
-        securityLicenseRef.current.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-        });
-        securityLicenseRef.current.focus();
-      } else if (errorStates.driverLicense && driverLicenseRef.current) {
-        driverLicenseRef.current.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-        });
-        driverLicenseRef.current.focus();
-      } else if (
-        errorStates.verificationVideo &&
-        verificationVideoRef.current
-      ) {
-        verificationVideoRef.current.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-        });
-        verificationVideoRef.current.focus();
+    requiredFields.forEach((field) => {
+      if (!formData[field]?.trim()) {
+        errors[field] = `This field is required.`;
+        isValid = false;
+      }
+    });
+
+    // Country, state, city validation
+    if (!selectedCountry) {
+      errors.country = "Please select a country.";
+      isValid = false;
+    }
+    if (!selectedState) {
+      errors.state = "Please select a state.";
+      isValid = false;
+    }
+    if (!selectedCity) {
+      errors.city = "Please select a city.";
+      isValid = false;
+    }
+
+    // Privacy acceptance validation
+    if (!formData.privacyAccepted) {
+      errors.privacyAccepted = "You must accept the privacy policy.";
+      isValid = false;
+    }
+
+    setFieldErrors(errors);
+    return isValid;
+  };
+
+  const scrollToFirstError = () => {
+    const firstErrorField = Object.keys(fieldErrors)[0];
+    if (firstErrorField) {
+      let element = null;
+
+      // Special handling for specific fields
+      if (firstErrorField === "phone") {
+        element = document.getElementById("phone");
+      } else if (firstErrorField === "zipCode") {
+        element = document.getElementById("zipCode");
+      } else if (firstErrorField === "license_number") {
+        element = document.querySelector('[name="license_number"]');
+      } else if (firstErrorField === "expiration_date") {
+        element = document.getElementById("expiration_date");
+      } else if (firstErrorField === "firstName") {
+        element = document.getElementById("firstName");
+      } else if (firstErrorField === "lastName") {
+        element = document.getElementById("lastName");
+      } else if (firstErrorField === "fullName") {
+        element = document.getElementById("fullName");
+      } else if (firstErrorField === "address") {
+        element = document.getElementById("address");
+      } else if (firstErrorField === "email") {
+        element = document.getElementById("email");
+      } 
+      
+      else {
+        // Try to find by ID first, then by name, then by specific selectors
+        element =
+          document.getElementById(firstErrorField) ||
+          document.querySelector(`[name="${firstErrorField}"]`) ||
+          document.querySelector(`[id="${firstErrorField}"]`);
       }
 
+      // Special handling for document upload fields using refs
+      if (!element) {
+        if (firstErrorField === "headshot" && headshotRef.current) {
+          element = headshotRef.current;
+        } else if (
+          firstErrorField === "security_guard_license" &&
+          securityLicenseRef.current
+        ) {
+          element = securityLicenseRef.current;
+        } else if (
+          firstErrorField === "driver_license" &&
+          driverLicenseRef.current
+        ) {
+          element = driverLicenseRef.current;
+        } else if (
+          firstErrorField === "verificationVideo" &&
+          verificationVideoRef.current
+        ) {
+          element = verificationVideoRef.current;
+        }
+      }
+
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth", block: "center" });
+        // Try to focus on the element if it's focusable
+        if (typeof element.focus === "function") {
+          element.focus();
+        }
+      }
+    }
+  };
+
+  const capitalizeFirstLetter = (name) => {
+  if (!name) return '';
+  // Just capitalize first letter, keep rest as user typed
+  return name.charAt(0).toUpperCase() + name.slice(1);
+};
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!validateForm()) {
+      scrollToFirstError();
       return;
     }
 
-    setFileUploadErrors({
-      headshot: false,
-      securityLicense: false,
-      driverLicense: false,
-      verificationVideo: false,
-    });
     const countryName =
       countries.find((c) => c.isoCode === selectedCountry)?.name || "";
     const stateName =
       states.find((s) => s.isoCode === selectedState)?.isoCode || "";
-
     const cityName = cities.find((c) => c.name === selectedCity)?.name || "";
+     const capitalizedFirstName = capitalizeFirstLetterOnly(formData.firstName);
+       const capitalizedFullName = capitalizeEachWordFirstLetter(formData.fullName);
+    
 
     const formPayload = new FormData();
 
     // Append form data fields
-
     formPayload.append("email", formData.email);
     formPayload.append("s3_guard_id", formData.email);
-    formPayload.append("first_name", formData.firstName);
+    formPayload.append("first_name", capitalizedFirstName);
     formPayload.append("last_name", formData.lastName);
     formPayload.append("street_address", formData.address);
     formPayload.append("city", cityName);
@@ -559,7 +1051,7 @@ const QuotationForm1 = () => {
     formPayload.append("gender", formData.gender);
     formPayload.append("ethnicity", formData.race);
     formPayload.append("disability_status", formData.disabilityStatus);
-    formPayload.append("full_name", formData.fullName);
+    formPayload.append("full_name", capitalizedFullName);
     formPayload.append("privacy_consent", formData.privacyAccepted);
     formPayload.append("veteran_status", formData.veteranStatus);
     formPayload.append("expiration_date", formData.expiration_date);
@@ -653,14 +1145,12 @@ const QuotationForm1 = () => {
       const status = response.meta?.requestStatus;
 
       if (status === "fulfilled") {
-        // Success from backend
         toast.success(payload.msg || "Form submitted successfully!");
         handleCancel();
         setSelectedCountry("");
         setSelectedState("");
         setSelectedCity("");
       } else {
-        // Rejected or unexpected
         const errorMessage =
           typeof payload === "string"
             ? payload
@@ -678,10 +1168,17 @@ const QuotationForm1 = () => {
 
   const handleImageUpload = async (e, documentKey = "headshot_image") => {
     if (!formData.email?.trim()) {
-      toast.error("Please enter email first.");
+      setFieldErrors((prev) => ({
+        ...prev,
+        email: "Please enter email first.",
+      }));
       e.target.value = null;
       return;
     }
+
+    clearFieldError(
+      documentKey === "headshot_image" ? "headshot" : documentKey,
+    );
 
     const files = Array.from(e.target.files);
     const maxSizeInBytes = 2 * 1024 * 1024; // 2MB max
@@ -697,15 +1194,19 @@ const QuotationForm1 = () => {
     try {
       const filtered = files.filter((file) => {
         if (!allowedExtensions.test(file.name)) {
-          alert(
-            `Please upload in JPG, JPEG formats.`,
-          );
+          setFieldErrors((prev) => ({
+            ...prev,
+            [documentKey === "headshot_image" ? "headshot" : documentKey]:
+              `Please upload in JPG, JPEG formats.`,
+          }));
           return false;
         }
         if (file.size > maxSizeInBytes) {
-          toast.error(`Please upload ${file.name} under 2 MB.`, {
-            position: "top-center",
-          });
+          setFieldErrors((prev) => ({
+            ...prev,
+            [documentKey === "headshot_image" ? "headshot" : documentKey]:
+              `Please upload ${file.name} under 2 MB.`,
+          }));
           return false;
         }
         return true;
@@ -715,12 +1216,10 @@ const QuotationForm1 = () => {
         return;
       }
 
-      // Use files as-is (no compression or conversion)
       const processedFiles = filtered;
       const previews = processedFiles.map((file) => URL.createObjectURL(file));
 
       if (documentKey === "headshot_image") {
-        // Upload first headshot only
         try {
           const s3Url = await presignAndUpload(
             processedFiles[0],
@@ -729,7 +1228,7 @@ const QuotationForm1 = () => {
           );
           setFormData((prev) => ({
             ...prev,
-            images: [s3Url], // store s3 url
+            images: [s3Url],
             imagePreviews: previews,
             originalImageNames: processedFiles.map((item) => item.name),
           }));
@@ -737,14 +1236,15 @@ const QuotationForm1 = () => {
             ...prev,
             headshot_image: processedFiles[0].name,
           }));
-          setFileUploadErrors((prev) => ({ ...prev, headshot: false }));
           toast.success("Headshot uploaded");
         } catch (err) {
           console.error(err);
-          toast.error("Please upload again Headshot Image.");
+          setFieldErrors((prev) => ({
+            ...prev,
+            headshot: "Please upload again Headshot Image.",
+          }));
         }
       } else {
-        // For other document keys, upload first file and store s3 URL inside object
         const folderMap = {
           security_guard_license: "security-guard-license-image",
           driver_license: "driver-license-image",
@@ -770,15 +1270,6 @@ const QuotationForm1 = () => {
             [documentKey]: processedFiles[0].name,
           }));
 
-          if (documentKey === "security_guard_license") {
-            setFileUploadErrors((prev) => ({
-              ...prev,
-              securityLicense: false,
-            }));
-          } else if (documentKey === "driver_license") {
-            setFileUploadErrors((prev) => ({ ...prev, driverLicense: false }));
-          }
-
           toast.success(`${documentKey.replace(/_/g, " ")} uploaded`);
         } catch (err) {
           console.error(err);
@@ -787,9 +1278,10 @@ const QuotationForm1 = () => {
             driver_license: "Driver License",
             firewatch_certificate: "Firewatch Certificate",
           };
-          toast.error(
-            `Please upload again ${documentNames[documentKey] || "Document"}.`,
-          );
+          setFieldErrors((prev) => ({
+            ...prev,
+            [documentKey]: `Please upload again ${documentNames[documentKey] || "Document"}.`,
+          }));
         }
       }
     } catch (error) {
@@ -819,6 +1311,15 @@ const QuotationForm1 = () => {
   };
   const activeUploadMessage =
     uploadMessageMap[activeUploadKey] || "Uploading document...";
+
+  // Error display component
+  const FieldError = ({ field }) => {
+    return fieldErrors[field] ? (
+      <div className="text-danger small mt-1" style={{ fontSize: "12px" }}>
+        {fieldErrors[field]}
+      </div>
+    ) : null;
+  };
 
   return (
     <>
@@ -862,11 +1363,23 @@ const QuotationForm1 = () => {
                   type="email"
                   id="email"
                   name="email"
-                  className="form-control border-danger"
+                  className={`form-control border-danger ${fieldErrors.email ? "is-invalid" : ""}`}
                   value={formData.email}
                   onChange={handleChange}
+                  placeholder="Enter your email"
                   required
                 />
+                <FieldError field="email" />
+                {!fieldErrors.email &&
+                  formData.email &&
+                  isValidEmail(formData.email) && (
+                    <small
+                      className="text-success"
+                      style={{ fontSize: "11px" }}
+                    >
+                      ✓ Valid email
+                    </small>
+                  )}
               </div>
             </div>
 
@@ -888,16 +1401,12 @@ const QuotationForm1 = () => {
                 accept=".doc,.docx,.pdf"
               />
 
-              {showResumeError && (
-                <p className="text-danger mt-2">
-                  Please upload your resume. This field is required.
-                </p>
-              )}
               <div className="d-flex flex-wrap gap-2 align-items-center">
                 <button
                   type="button"
-                  className={`btn btn-light d-flex align-items-center ${formData.resume ? "border-success" : "border"
-                    }`}
+                  className={`btn btn-light d-flex align-items-center ${
+                    formData.resume ? "border-success" : "border"
+                  }`}
                   onClick={() => openFilePicker(resumeInputRef)}
                   disabled={uploadingStatus.resume}
                   style={{
@@ -933,6 +1442,7 @@ const QuotationForm1 = () => {
                   </span>
                 )}
               </div>
+              <FieldError field="resume" />
             </div>
 
             <div className="col-md-12 d-flex justify-content-start">
@@ -942,12 +1452,14 @@ const QuotationForm1 = () => {
                 </label>
                 <input
                   name="license_number"
-                  className="form-control"
+                  id="license_number"
+                  className={`form-control ${fieldErrors.license_number ? "is-invalid" : ""}`}
                   value={formData.license_number}
                   onChange={handleChange}
                   placeholder="Enter license number"
                   required
                 />
+                <FieldError field="license_number" />
               </div>
 
               <div className="col-md-3 pb-3">
@@ -958,11 +1470,12 @@ const QuotationForm1 = () => {
                   type="date"
                   id="expiration_date"
                   name="expiration_date"
-                  className="form-control border-danger"
+                  className={`form-control border-danger ${fieldErrors.expiration_date ? "is-invalid" : ""}`}
                   value={formData.expiration_date}
                   onChange={handleChange}
                   required
                 />
+                <FieldError field="expiration_date" />
               </div>
             </div>
 
@@ -1001,10 +1514,11 @@ const QuotationForm1 = () => {
                   <button
                     ref={headshotRef}
                     type="button"
-                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${formData.images && formData.images.length > 0
-                      ? "border-success"
-                      : "border-danger"
-                      }`}
+                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${
+                      formData.images && formData.images.length > 0
+                        ? "border-success"
+                        : "border-danger"
+                    }`}
                     onClick={() => openFilePicker(imageInputRef)}
                     style={{
                       filter: uploadingStatus.headshot_image
@@ -1017,13 +1531,13 @@ const QuotationForm1 = () => {
                       border:
                         formData.images && formData.images.length > 0
                           ? "2px solid #198754"
-                          : fileUploadErrors.headshot
+                          : fieldErrors.headshot
                             ? "2px solid #dc3545"
                             : "1px solid #dc3545",
                       boxShadow:
                         formData.images && formData.images.length > 0
                           ? "0 0 0 0.2rem rgba(25, 135, 84, 0.25)"
-                          : fileUploadErrors.headshot
+                          : fieldErrors.headshot
                             ? "0 0 0 0.2rem rgba(220, 53, 69, 0.25)"
                             : "none",
                     }}
@@ -1059,35 +1573,29 @@ const QuotationForm1 = () => {
                         Selected:{" "}
                         {uploadedFileNames.headshot_image ||
                           (formData.originalImageNames &&
-                            formData.originalImageNames[0]
+                          formData.originalImageNames[0]
                             ? formData.originalImageNames[0]
                             : "Document uploaded")}
                       </span>
                     )}
-                    {fileUploadErrors.headshot && (
-                      <span
-                        className="text-danger"
-                        style={{ fontSize: "12px" }}
-                      >
-                        HeadShot Image is required
-                      </span>
-                    )}
                   </div>
                 </div>
+                <FieldError field="headshot" />
 
                 <div className="doc-upload-row">
                   <button
                     ref={securityLicenseRef}
                     type="button"
-                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${formData.security_guard_license &&
+                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${
+                      formData.security_guard_license &&
                       formData.security_guard_license.s3_url
-                      ? "border-success"
-                      : fileUploadErrors.securityLicense
-                        ? "border-danger"
-                        : securityLicenseOptional
-                          ? "border-secondary"
-                          : "border-danger"
-                      }`}
+                        ? "border-success"
+                        : fieldErrors.security_guard_license
+                          ? "border-danger"
+                          : securityLicenseOptional
+                            ? "border-secondary"
+                            : "border-danger"
+                    }`}
                     onClick={() => openFilePicker(refs.security_guard_license)}
                     style={{
                       filter: uploadingStatus.security_guard_license
@@ -1099,18 +1607,18 @@ const QuotationForm1 = () => {
                       opacity: uploadingStatus.security_guard_license ? 0.8 : 1,
                       border:
                         formData.security_guard_license &&
-                          formData.security_guard_license.s3_url
+                        formData.security_guard_license.s3_url
                           ? "2px solid #198754"
-                          : fileUploadErrors.securityLicense
+                          : fieldErrors.security_guard_license
                             ? "2px solid #dc3545"
                             : securityLicenseOptional
                               ? "1px solid #6c757d"
                               : "1px solid #dc3545",
                       boxShadow:
                         formData.security_guard_license &&
-                          formData.security_guard_license.s3_url
+                        formData.security_guard_license.s3_url
                           ? "0 0 0 0.2rem rgba(25, 135, 84, 0.25)"
-                          : fileUploadErrors.securityLicense
+                          : fieldErrors.security_guard_license
                             ? "0 0 0 0.2rem rgba(220, 53, 69, 0.25)"
                             : "none",
                     }}
@@ -1168,34 +1676,28 @@ const QuotationForm1 = () => {
                           Selected:{" "}
                           {uploadedFileNames.security_guard_license ||
                             (formData.security_guard_license.originalNames &&
-                              formData.security_guard_license.originalNames[0]
+                            formData.security_guard_license.originalNames[0]
                               ? formData.security_guard_license.originalNames[0]
                               : "Document uploaded")}
                         </span>
                       )}
-
-                    {fileUploadErrors.securityLicense &&
-                      !securityLicenseOptional && (
-                        <span
-                          className="text-danger"
-                          style={{ fontSize: "12px" }}
-                        >
-                          Security Guard License is required
-                        </span>
-                      )}
                   </div>
                 </div>
+                {!securityLicenseOptional && (
+                  <FieldError field="security_guard_license" />
+                )}
 
                 <div className="doc-upload-row">
                   <button
                     ref={driverLicenseRef}
                     type="button"
-                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${formData.driver_license && formData.driver_license.s3_url
-                      ? "border-success"
-                      : fileUploadErrors.driverLicense
-                        ? "border-danger"
-                        : "border-danger"
-                      }`}
+                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${
+                      formData.driver_license && formData.driver_license.s3_url
+                        ? "border-success"
+                        : fieldErrors.driver_license
+                          ? "border-danger"
+                          : "border-danger"
+                    }`}
                     onClick={() => openFilePicker(refs.driver_license)}
                     style={{
                       filter: uploadingStatus.driver_license
@@ -1207,16 +1709,16 @@ const QuotationForm1 = () => {
                       opacity: uploadingStatus.driver_license ? 0.8 : 1,
                       border:
                         formData.driver_license &&
-                          formData.driver_license.s3_url
+                        formData.driver_license.s3_url
                           ? "2px solid #198754"
-                          : fileUploadErrors.driverLicense
+                          : fieldErrors.driver_license
                             ? "2px solid #dc3545"
                             : "1px solid #dc3545",
                       boxShadow:
                         formData.driver_license &&
-                          formData.driver_license.s3_url
+                        formData.driver_license.s3_url
                           ? "0 0 0 0.2rem rgba(25, 135, 84, 0.25)"
-                          : fileUploadErrors.driverLicense
+                          : fieldErrors.driver_license
                             ? "0 0 0 0.2rem rgba(220, 53, 69, 0.25)"
                             : "none",
                     }}
@@ -1252,31 +1754,25 @@ const QuotationForm1 = () => {
                         >
                           Selected:{" "}
                           {formData.driver_license.originalNames &&
-                            formData.driver_license.originalNames[0]
+                          formData.driver_license.originalNames[0]
                             ? uploadedFileNames.driver_license ||
-                            formData.driver_license.originalNames[0]
+                              formData.driver_license.originalNames[0]
                             : "Document uploaded"}
                         </span>
                       )}
-                    {fileUploadErrors.driverLicense && (
-                      <span
-                        className="text-danger"
-                        style={{ fontSize: "12px" }}
-                      >
-                        Driver License is required
-                      </span>
-                    )}
                   </div>
                 </div>
+                <FieldError field="driver_license" />
 
                 <div className="doc-upload-row">
                   <button
                     type="button"
-                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${formData.firewatch_certificate &&
+                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${
+                      formData.firewatch_certificate &&
                       formData.firewatch_certificate.s3_url
-                      ? "border-success"
-                      : "border"
-                      }`}
+                        ? "border-success"
+                        : "border"
+                    }`}
                     onClick={() => openFilePicker(refs.firewatch_certificate)}
                     style={{
                       filter: uploadingStatus.firewatch_certificate
@@ -1288,12 +1784,12 @@ const QuotationForm1 = () => {
                       opacity: uploadingStatus.firewatch_certificate ? 0.8 : 1,
                       border:
                         formData.firewatch_certificate &&
-                          formData.firewatch_certificate.s3_url
+                        formData.firewatch_certificate.s3_url
                           ? "2px solid #198754"
                           : "1px solid #dee2e6",
                       boxShadow:
                         formData.firewatch_certificate &&
-                          formData.firewatch_certificate.s3_url
+                        formData.firewatch_certificate.s3_url
                           ? "0 0 0 0.2rem rgba(25, 135, 84, 0.25)"
                           : "none",
                     }}
@@ -1327,7 +1823,7 @@ const QuotationForm1 = () => {
                           Selected:{" "}
                           {uploadedFileNames.firewatch_certificate ||
                             (formData.firewatch_certificate.originalNames &&
-                              formData.firewatch_certificate.originalNames[0]
+                            formData.firewatch_certificate.originalNames[0]
                               ? formData.firewatch_certificate.originalNames[0]
                               : "Document uploaded")}
                         </span>
@@ -1347,10 +1843,11 @@ const QuotationForm1 = () => {
                   <button
                     ref={verificationVideoRef}
                     type="button"
-                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${formData.verificationVideo
-                      ? "border-success"
-                      : "border-danger"
-                      }`}
+                    className={`btn btn-light d-flex align-items-center doc-upload-btn ${
+                      formData.verificationVideo
+                        ? "border-success"
+                        : "border-danger"
+                    }`}
                     onClick={() => openFilePicker(verificationVideoInputRef)}
                     style={{
                       filter: uploadingStatus.verificationVideo
@@ -1362,12 +1859,12 @@ const QuotationForm1 = () => {
                       opacity: uploadingStatus.verificationVideo ? 0.8 : 1,
                       border: formData.verificationVideo
                         ? "2px solid #198754"
-                        : fileUploadErrors.verificationVideo
+                        : fieldErrors.verificationVideo
                           ? "2px solid #dc3545"
                           : "1px solid #dc3545",
                       boxShadow: formData.verificationVideo
                         ? "0 0 0 0.2rem rgba(25, 135, 84, 0.25)"
-                        : fileUploadErrors.verificationVideo
+                        : fieldErrors.verificationVideo
                           ? "0 0 0 0.2rem rgba(220, 53, 69, 0.25)"
                           : "none",
                     }}
@@ -1397,25 +1894,18 @@ const QuotationForm1 = () => {
                     )}
                     {(formData.verificationVideo ||
                       uploadedFileNames.verificationVideo) && (
-                        <span
-                          className="text-success"
-                          style={{ fontSize: "12px" }}
-                        >
-                          Selected:{" "}
-                          {uploadedFileNames.verificationVideo ||
-                            "Document uploaded"}
-                        </span>
-                      )}
-                    {fileUploadErrors.verificationVideo && (
                       <span
-                        className="text-danger"
+                        className="text-success"
                         style={{ fontSize: "12px" }}
                       >
-                        Verification Video is required
+                        Selected:{" "}
+                        {uploadedFileNames.verificationVideo ||
+                          "Document uploaded"}
                       </span>
                     )}
                   </div>
                 </div>
+                <FieldError field="verificationVideo" />
 
                 <div className="mt-2">
                   <a
@@ -1496,11 +1986,18 @@ const QuotationForm1 = () => {
                     type="text"
                     id="firstName"
                     name="firstName"
-                    className="form-control border-danger"
+                    className={`form-control border-danger ${fieldErrors.firstName ? "is-invalid" : ""}`}
                     value={formData.firstName}
                     onChange={handleChange}
+                    placeholder="Enter first name"
                     required
                   />
+                  <FieldError field="firstName" />
+                  {!fieldErrors.firstName && formData.firstName && (
+                    <small className="text-muted" style={{ fontSize: "11px" }}>
+                      Only letters, spaces, and hyphens allowed
+                    </small>
+                  )}
                 </div>
                 <div className="col-md-3">
                   <label htmlFor="lastName" className="form-label">
@@ -1510,11 +2007,18 @@ const QuotationForm1 = () => {
                     type="text"
                     id="lastName"
                     name="lastName"
-                    className="form-control border-danger"
+                    className={`form-control border-danger ${fieldErrors.lastName ? "is-invalid" : ""}`}
                     value={formData.lastName}
                     onChange={handleChange}
+                    placeholder="Enter last name"
                     required
                   />
+                  <FieldError field="lastName" />
+                  {!fieldErrors.lastName && formData.lastName && (
+                    <small className="text-muted" style={{ fontSize: "11px" }}>
+                      Only letters, spaces, and hyphens allowed
+                    </small>
+                  )}
                 </div>
                 <div className="col-md-3">
                   <label htmlFor="address" className="form-label">
@@ -1524,11 +2028,12 @@ const QuotationForm1 = () => {
                     type="text"
                     id="address"
                     name="address"
-                    className="form-control border-danger"
+                    className={`form-control border-danger ${fieldErrors.address ? "is-invalid" : ""}`}
                     value={formData.address}
                     onChange={handleChange}
                     required
                   />
+                  <FieldError field="address" />
                 </div>
                 <div className="col-md-3">
                   <label htmlFor="country" className="form-label">
@@ -1537,7 +2042,7 @@ const QuotationForm1 = () => {
                   <select
                     id="country"
                     name="country"
-                    className="form-select border-danger"
+                    className={`form-select border-danger ${fieldErrors.country ? "is-invalid" : ""}`}
                     value={selectedCountry}
                     onChange={handleCountryChange}
                     required
@@ -1549,6 +2054,7 @@ const QuotationForm1 = () => {
                       </option>
                     ))}
                   </select>
+                  <FieldError field="country" />
                 </div>
 
                 <div className="col-md-3">
@@ -1558,7 +2064,7 @@ const QuotationForm1 = () => {
                   <select
                     id="state"
                     name="state"
-                    className="form-select border-danger"
+                    className={`form-select border-danger ${fieldErrors.state ? "is-invalid" : ""}`}
                     value={selectedState}
                     onChange={handleStateChange}
                     required
@@ -1571,6 +2077,7 @@ const QuotationForm1 = () => {
                       </option>
                     ))}
                   </select>
+                  <FieldError field="state" />
                 </div>
 
                 <div className="col-md-3">
@@ -1580,7 +2087,7 @@ const QuotationForm1 = () => {
                   <select
                     id="city"
                     name="city"
-                    className="form-select border-danger"
+                    className={`form-select border-danger ${fieldErrors.city ? "is-invalid" : ""}`}
                     value={selectedCity}
                     onChange={handleCityChange}
                     required
@@ -1593,6 +2100,7 @@ const QuotationForm1 = () => {
                       </option>
                     ))}
                   </select>
+                  <FieldError field="city" />
                 </div>
                 <div className="col-md-3">
                   <label htmlFor="zipCode" className="form-label">
@@ -1602,11 +2110,12 @@ const QuotationForm1 = () => {
                     type="text"
                     id="zipCode"
                     name="zipCode"
-                    className="form-control border-danger"
+                    className={`form-control border-danger ${fieldErrors.zipCode ? "is-invalid" : ""}`}
                     value={formData.zipCode}
                     onChange={handleChange}
                     required
                   />
+                  <FieldError field="zipCode" />
                 </div>
                 <div className="col-md-3">
                   <label htmlFor="phone" className="form-label">
@@ -1640,7 +2149,7 @@ const QuotationForm1 = () => {
                         type="tel"
                         id="phone"
                         name="phone"
-                        className="form-control border-danger"
+                        className={`form-control border-danger ${fieldErrors.phone ? "is-invalid" : ""}`}
                         value={formData.phone}
                         inputMode="numeric"
                         pattern="\d{10}"
@@ -1650,6 +2159,7 @@ const QuotationForm1 = () => {
                       />
                     </div>
                   </div>
+                  <FieldError field="phone" />
                 </div>
 
                 <div className="col-md-3"></div>
@@ -1668,7 +2178,7 @@ const QuotationForm1 = () => {
                 <select
                   id="howHeard"
                   name="howHeard"
-                  className="form-select border-danger"
+                  className={`form-select border-danger ${fieldErrors.howHeard ? "is-invalid" : ""}`}
                   value={formData.howHeard}
                   onChange={handleChange}
                   required
@@ -1681,6 +2191,7 @@ const QuotationForm1 = () => {
                   <option value="Website">Our Website</option>
                   <option value="Other">Other</option>
                 </select>
+                <FieldError field="howHeard" />
               </div>
             </div>
 
@@ -1736,7 +2247,7 @@ const QuotationForm1 = () => {
                   <select
                     name={q.name}
                     id={q.name}
-                    className="form-select border-danger"
+                    className={`form-select border-danger ${fieldErrors[q.name] ? "is-invalid" : ""}`}
                     value={formData[q.name]}
                     onChange={handleChange}
                     required
@@ -1745,6 +2256,7 @@ const QuotationForm1 = () => {
                     <option value="Yes">Yes</option>
                     <option value="No">No</option>
                   </select>
+                  <FieldError field={q.name} />
                 </div>
               ))}
             </div>
@@ -2120,7 +2632,7 @@ const QuotationForm1 = () => {
 
               <div className="form-check">
                 <input
-                  className="form-check-input border-danger"
+                  className={`form-check-input border-danger ${fieldErrors.privacyAccepted ? "is-invalid" : ""}`}
                   type="checkbox"
                   id="privacyAccepted"
                   name="privacyAccepted"
@@ -2136,6 +2648,7 @@ const QuotationForm1 = () => {
                   processing of my information
                 </label>
               </div>
+              <FieldError field="privacyAccepted" />
             </div>
 
             <div className="card p-3 mb-4">
@@ -2158,7 +2671,7 @@ const QuotationForm1 = () => {
                     Gender / Género*
                   </label>
                   <select
-                    className="form-select border-danger"
+                    className={`form-select border-danger ${fieldErrors.gender ? "is-invalid" : ""}`}
                     id="gender"
                     name="gender"
                     value={formData.gender}
@@ -2172,6 +2685,7 @@ const QuotationForm1 = () => {
                       I choose Not To Disclose
                     </option>
                   </select>
+                  <FieldError field="gender" />
                 </div>
                 <div className="col-md-6 mb-3">
                   <label
@@ -2181,7 +2695,7 @@ const QuotationForm1 = () => {
                     Race/Ethnicity / Raza/Etnicidad *
                   </label>
                   <select
-                    className="form-select border-danger"
+                    className={`form-select border-danger ${fieldErrors.race ? "is-invalid" : ""}`}
                     id="race"
                     name="race"
                     value={formData.race}
@@ -2201,6 +2715,7 @@ const QuotationForm1 = () => {
                       I choose Not To Disclose
                     </option>
                   </select>
+                  <FieldError field="race" />
                 </div>
                 <div className="col-md-12 mb-4">
                   <div className="d-flex justify-content-between">
@@ -2443,7 +2958,7 @@ const QuotationForm1 = () => {
                 </label>
                 <input
                   type="text"
-                  className="form-control border-danger"
+                  className={`form-control border-danger ${fieldErrors.fullName ? "is-invalid" : ""}`}
                   id="fullName"
                   name="fullName"
                   placeholder="Enter your full name"
@@ -2451,6 +2966,7 @@ const QuotationForm1 = () => {
                   onChange={handleChange}
                   required
                 />
+                <FieldError field="fullName" />
               </div>
             </div>
             <div>

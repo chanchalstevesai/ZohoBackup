@@ -90,13 +90,18 @@ export const RecordTouch = () => {
   }, [dispatch, selectedCountry, selectedState]);
 
   useEffect(() => {
+    // whenever the filters/search change we want to reset the list to
+    // page 1 and load fresh data. this effect runs on mount as well.
     setPage(1);
     setHasMore(true);
     fetchUsers(1, true);
   }, [search, selectedCountry, selectedState, selectedCity]);
 
   useEffect(() => {
-    fetchUsers(page, page === 1);
+    // only load the next page when page number increments beyond 1; the
+    if (page > 1) {
+      fetchUsers(page, page === 1);
+    }
   }, [dispatch, page]);
 
   useEffect(() => {

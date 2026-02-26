@@ -35,6 +35,7 @@ import { StaffTime } from "./Screens/Punch/StaffTimeList";
 import { GuardShiftWork } from "./Screens/GuardSwiftWork/guardSwiftWork";
 import { GuardSwiftWorkList } from "./Screens/GuardSwiftWork/guardSwiftView";
 import { UpdateGuardShiftWork } from "./Screens/GuardSwiftWork/guardSwiftUpdate";
+import AutoAssignment from "./Screens/AutoAssignment/AutoAssignment";
 
 const App = () => {
   return (
@@ -73,6 +74,14 @@ const AppRoutes = () => {
         element={
           <PrivateRoute>
             <ResetPassword />
+          </PrivateRoute>
+        }
+      />
+           <Route
+        path="/auto-assignment"
+        element={
+          <PrivateRoute>
+            <AutoAssignment />
           </PrivateRoute>
         }
       />

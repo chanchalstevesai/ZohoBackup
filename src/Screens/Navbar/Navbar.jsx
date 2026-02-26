@@ -34,17 +34,20 @@ export const NavbarComponent = () => {
     }
   }, []);
 
+  // clicking these links merely navigates; the target screens will
+  // fetch their own data with pagination and filters. this avoids the
+  // initial un‑paged call that used to fire from the navbar.
   const handleApprovelist = () => {
-    dispatch(ApprovedList({ params: { status: "approved" } }));
+    /* no-op */
   };
 
   const handleRecordTouchlist = () => {
-    dispatch(ApprovedList({ params: { status: "record touched" } }));
+    /* no-op */
   };
 
-  const handleNotApprovelist = () => {
-    dispatch(ApprovedList({ params: { status: "not approved" } }));
-  };
+  // note: we no longer dispatch a list request when clicking "Disqualified".
+  // the NotApproved page itself will fetch its own data (with paging) so the
+  // extra /subcontractor/all-guards?status=not+approved call is unnecessary.
 
   const handleGuardPricelist = () => {
     dispatch(guardPriceList());
@@ -118,7 +121,7 @@ export const NavbarComponent = () => {
               <Nav.Link
                 as={Link}
                 to="/NotApprovelist"
-                onClick={handleNotApprovelist}
+                /* no onClick dispatch for not-approved; page will handle its own fetch */
                 className={`nav-item mx-2 fw-semibold ${location.pathname === "/NotApprovelist"
                   ? "text-danger"
                   : "text-dark"

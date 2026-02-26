@@ -8,6 +8,7 @@ import logo from "../../../Images/logo.png";
 import { LoginSubmit } from "../../Networking/APIs/LoginApi";
 import { GetuserList } from "../../Networking/APIs/UserGetDetails";
 import Loader from "../../Component/Loader";
+import { Eye, EyeOff } from "lucide-react";
 import "./Login.css";
 
 export const Login = () => {
@@ -16,6 +17,7 @@ export const Login = () => {
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isAnimated, setIsAnimated] = useState(false);
 
@@ -27,29 +29,33 @@ export const Login = () => {
   }, []);
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
-  setLoading(true);
+    e.preventDefault();
+    setLoading(true);
 
-  try {
-    const cleanedUsername = username.trim().toLowerCase();
-    const cleanedPassword = password.trim();
+    try {
+      const cleanedUsername = username.trim().toLowerCase();
+      const cleanedPassword = password.trim();
 
-    await dispatch(
-      LoginSubmit({
-        username: cleanedUsername,
-        password: cleanedPassword,
-      })
-    ).unwrap();
+      await dispatch(
+        LoginSubmit({
+          username: cleanedUsername,
+          password: cleanedPassword,
+        }),
+      ).unwrap();
 
-    setLoading(false);
-    toast.success("Login successful!");
-    dispatch(GetuserList());
-    navigate("/dashboard");
-  } catch (err) {
-    setLoading(false);
-    console.error("Login failed:", err);
-  }
-};
+      setLoading(false);
+      toast.success("Login successful!");
+      dispatch(GetuserList());
+      navigate("/dashboard");
+    } catch (err) {
+      setLoading(false);
+      console.error("Login failed:", err);
+    }
+  };
+
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
+  };
 
   if (loading) {
     return (
@@ -110,19 +116,34 @@ export const Login = () => {
               />
             </div>
 
+
             <div className="mb-4">
               <label htmlFor="password" className="form-label fw-medium">
                 Password
               </label>
-              <input
-                type="password"
-                className="form-control"
-                id="password"
-                placeholder="Enter password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+              <div className="position-relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  className="form-control pe-5"
+                  id="password"
+                  placeholder="Enter password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  className="position-absolute top-50 end-0 translate-middle-y me-2 border-0 bg-transparent"
+                  onClick={togglePasswordVisibility}
+                  style={{ cursor: "pointer", zIndex: 10 }}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-5 w-5 text-secondary" />
+                  ) : (
+                    <Eye className="h-5 w-5 text-secondary" />
+                  )}
+                </button>
+              </div>
             </div>
 
             <div className="d-grid mb-3">

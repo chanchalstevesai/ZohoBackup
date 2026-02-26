@@ -92,7 +92,18 @@ export const Dashboard = () => {
     }
   }, [page]);
 
+  // avoid firing the reset logic on the initial mount – it already runs
+  // above, and the dependency array of this effect includes values which
+  // start out empty/undefined. without a guard the timeout would execute a
+  // second fetchUsers(1, true) ~500ms later.
+  const isFirstFilterEffect = useRef(true);
+
   useEffect(() => {
+    if (isFirstFilterEffect.current) {
+      isFirstFilterEffect.current = false;
+      return;
+    }
+
     const timer = setTimeout(() => {
       lastFetchedPageRef.current = 0;
       actions.resetPagination();
