@@ -11,8 +11,6 @@ import { Country, State, City } from "country-state-city";
 import { US_STATE_CITY_DATA } from "./Component/staticData";
 import "./BasicForm.css";
 
-
-
 const ALLOWED_COUNTRIES = {
   // North America
   US: "United States",
@@ -23,11 +21,11 @@ const ALLOWED_COUNTRIES = {
   BR: "Brazil",
   CL: "Chile",
   CO: "Colombia",
-  EC: "Ecuador",         
+  EC: "Ecuador",
   GY: "Guyana",
   PY: "Paraguay",
   PE: "Peru",
-  SR: "Suriname", 
+  SR: "Suriname",
   UY: "Uruguay",
   VE: "Venezuela",
 };
@@ -98,23 +96,21 @@ const QuotationForm1 = () => {
   const [cities, setCities] = useState([]);
   const [fastguardLoading, setFastguardLoading] = useState(false);
 
+  useEffect(() => {
+    const allCountries = Country.getAllCountries();
+    console.log("All Countries:", allCountries);
 
-useEffect(() => {
-  const allCountries = Country.getAllCountries();
-  console.log("All Countries:", allCountries);
+    // Filter to only show USA, Canada, and South American countries
+    const filtered = allCountries.filter(
+      (country) => ALLOWED_COUNTRIES[country.isoCode],
+    );
 
-  // Filter to only show USA, Canada, and South American countries
-  const filtered = allCountries.filter(
-    (country) => ALLOWED_COUNTRIES[country.isoCode]
-  );
+    console.log("Filtered Countries (USA, Canada, South America):", filtered);
+    setCountries(filtered);
 
-  console.log("Filtered Countries (USA, Canada, South America):", filtered);
-  setCountries(filtered);
-  
-  // Optional: Sort countries alphabetically by name
-  filtered.sort((a, b) => a.name.localeCompare(b.name));
-}, []);
-
+    // Optional: Sort countries alphabetically by name
+    filtered.sort((a, b) => a.name.localeCompare(b.name));
+  }, []);
 
   const refs = {
     security_guard_license: useRef(null),
@@ -168,6 +164,14 @@ useEffect(() => {
     });
   };
 
+  const scrollToEmailField = () => {
+    const emailElement = document.getElementById("email");
+    if (emailElement) {
+      emailElement.scrollIntoView({ behavior: "smooth", block: "center" });
+      emailElement.focus();
+    }
+  };
+
   // Helper: request presigned URL from backend and PUT file to S3
   const presignAndUpload = async (file, documentKey, folderName = "") => {
     if (!file) throw new Error("No file provided");
@@ -210,34 +214,50 @@ useEffect(() => {
     }
   };
 
-// Add this helper function near the top of your component
-const capitalizeFirstLetterOnly = (text) => {
-  if (!text) return '';
-  
-  // Trim and convert to lowercase first, then capitalize first letter
-  const trimmed = text.trim().toLowerCase();
-  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
-};
+  // Add this helper function near the top of your component
+  const capitalizeFirstLetterOnly = (text) => {
+    if (!text) return "";
 
-// For names with multiple words (like full name)
-const capitalizeEachWordFirstLetter = (text) => {
-  if (!text) return '';
-  
-  // Split by spaces, capitalize first letter of each word, rest lowercase
-  return text
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-};
+    // Trim and convert to lowercase first, then capitalize first letter
+    const trimmed = text.trim().toLowerCase();
+    return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+  };
+
+  // For names with multiple words (like full name)
+  const capitalizeEachWordFirstLetter = (text) => {
+    if (!text) return "";
+
+    // Split by spaces, capitalize first letter of each word, rest lowercase
+    return text
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  };
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
+     const maxLengthMap = {
+    email: 255,
+    firstName: 100,
+    lastName: 100,
+    fullName: 255,
+    address: 255,
+    zipCode: 15,
+    license_number: 50,
+  };
+
+  if (maxLengthMap[name] && value.length > maxLengthMap[name]) {
+    return; 
+  }
 
     clearFieldError(name);
 
     if (name === "email") {
+      if (value.length > 255) {
+        return;
+      }
       const cleanedEmail = value.toLowerCase().replace(/\s/g, "");
       setFormData((prev) => ({
         ...prev,
@@ -279,6 +299,16 @@ const capitalizeEachWordFirstLetter = (text) => {
       return;
     }
 
+    if (name === "firstName" || name === "lastName"){
+      if(value.length > 100){
+        return;
+      }
+    }
+    if(name === "fullName"){
+      if(value.length > 255){
+        return;
+      }
+    }
     if (name === "firstName" || name === "lastName" || name === "fullName") {
       const sanitizedValue = value.replace(/[^a-zA-Z\s\-'.]/g, "");
 
@@ -296,6 +326,9 @@ const capitalizeEachWordFirstLetter = (text) => {
     }
 
     if (name === "address") {
+      if (value.length > 255) {
+        return;
+      }
       const sanitizedValue = value.replace(/[^a-zA-Z0-9\s,.\-#/]/g, "");
       const cleanedValue = sanitizedValue
         .replace(/\s+/g, " ")
@@ -314,39 +347,44 @@ const capitalizeEachWordFirstLetter = (text) => {
     }
 
     if (name === "zipCode") {
+
+      if(value.length > 15){
+        return;
+      }
       // Get selected country name
       const countryName =
         countries.find((c) => c.isoCode === selectedCountry)?.name || "";
-        
-  if (countryName === "United States") {
-    const digitsOnly = value.replace(/\D/g, "");
-    setFormData((prev) => ({
-      ...prev,
-      zipCode: digitsOnly,
-    }));
-  }
-  else if (countryName === "Canada") {
-  // Allow alphanumeric and spaces, convert to uppercase
-  let cleaned = value.replace(/[^a-zA-Z0-9\s]/g, "").toUpperCase();
-  
-  // Remove extra spaces and ensure proper format
-  cleaned = cleaned.replace(/\s+/g, " ").trim();
-  
-  // Auto-insert space after 3rd character if not already present
-  if (cleaned.length > 3 && !cleaned.includes(" ")) {
-    cleaned = cleaned.slice(0, 3) + " " + cleaned.slice(3, 6);
-  }
-  
-  
-  setFormData((prev) => ({
-    ...prev,
-    zipCode: cleaned,
-  }));
-}
 
+      if (countryName === "United States") {
+        const digitsOnly = value.replace(/\D/g, "");
+        setFormData((prev) => ({
+          ...prev,
+          zipCode: digitsOnly,
+        }));
+
+      } else if (countryName === "Canada") {
+        // Allow alphanumeric and spaces, convert to uppercase
+        let cleaned = value.replace(/[^a-zA-Z0-9\s]/g, "").toUpperCase();
+
+        // Remove extra spaces and ensure proper format
+        cleaned = cleaned.replace(/\s+/g, " ").trim();
+
+        // Auto-insert space after 3rd character if not already present
+        if (cleaned.length > 3 && !cleaned.includes(" ")) {
+          cleaned = cleaned.slice(0, 3) + " " + cleaned.slice(3, 6);
+        }
+
+        setFormData((prev) => ({
+          ...prev,
+          zipCode: cleaned,
+        }));
+      }
     }
 
     if (name === "license_number") {
+      if(value.length > 50){
+        return;
+      }
       const alphanumericOnly = value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
       setFormData((prev) => ({
         ...prev,
@@ -412,6 +450,7 @@ const capitalizeEachWordFirstLetter = (text) => {
         ...prev,
         email: "Please enter email first.",
       }));
+      scrollToEmailField();
       return;
     }
     inputRef.current?.click();
@@ -487,6 +526,7 @@ const capitalizeEachWordFirstLetter = (text) => {
           email: "Please enter email first.",
         }));
         e.target.value = null;
+        scrollToEmailField();
         return;
       }
 
@@ -606,9 +646,11 @@ const capitalizeEachWordFirstLetter = (text) => {
         }),
       );
       setStates(usStates);
-       console.log("Number of US states:", usStates.length);
-    console.log("US States list:", usStates.map(state => state.name));
-
+      console.log("Number of US states:", usStates.length);
+      console.log(
+        "US States list:",
+        usStates.map((state) => state.name),
+      );
     } else {
       const statesList = State.getStatesOfCountry(countryIsoCode);
       setStates(statesList);
@@ -675,11 +717,8 @@ const capitalizeEachWordFirstLetter = (text) => {
     const countryName =
       countries.find((c) => c.isoCode === selectedCountry)?.name || "";
 
-
- 
-
     // US/Canada phone validation
-     if (
+    if (
       selectedCode === "+1" ||
       countryName === "United States" ||
       countryName === "Canada"
@@ -691,12 +730,12 @@ const capitalizeEachWordFirstLetter = (text) => {
       }
     }
 
-//   else if (selectedCode === "+44" || countryName === "United Kingdom") {
-//   if (phoneDigitsOnly.length !== 10) {
-//     errors.phone = "UK mobile numbers must be 10 digits.";
-//     isValid = false;
-//   }
-// }
+    //   else if (selectedCode === "+44" || countryName === "United Kingdom") {
+    //   if (phoneDigitsOnly.length !== 10) {
+    //     errors.phone = "UK mobile numbers must be 10 digits.";
+    //     isValid = false;
+    //   }
+    // }
 
     // First Name validation
     if (!formData.firstName?.trim()) {
@@ -807,39 +846,26 @@ const capitalizeEachWordFirstLetter = (text) => {
     } else {
       const selectedDate = new Date(formData.expiration_date);
       const today = new Date();
-      today.setHours(0, 0, 0, 0); 
+      today.setHours(0, 0, 0, 0);
 
       if (selectedDate < today) {
         errors.expiration_date =
           "Expiration date cannot be in the past. Please select a current or future date.";
         isValid = false;
       }
-
-  
     }
-
 
     if (!formData.zipCode?.trim()) {
       errors.zipCode = "Zip Code is required.";
       isValid = false;
-    // } else {
-    //   // Canada specific validation - A1A 1A1 format
-    //    if (countryName === "Canada") {
-    //     const canadaZipRegex = /^[A-Za-z]\d[A-Za-z] \d[A-Za-z]\d$/;
-    //     if (!canadaZipRegex.test(formData.zipCode.toUpperCase())) {
-    //       errors.zipCode = "Canadian Postal Code must be in format: A1A 1A1";
-    //       isValid = false;
-    //     }
-    //   }
-        // US specific validation - numeric only (no length restriction)
-    if (countryName === "United States") {
-    const usZipRegex = /^\d+$/;
-    if (!usZipRegex.test(formData.zipCode)) {
-      errors.zipCode = "US ZIP Code must contain only numbers.";
-      isValid = false;
-    }
-  }
- 
+
+      if (countryName === "United States") {
+        const usZipRegex = /^\d+$/;
+        if (!usZipRegex.test(formData.zipCode)) {
+          errors.zipCode = "US ZIP Code must contain only numbers.";
+          isValid = false;
+        }
+      }
     }
 
     // Resume validation
@@ -960,9 +986,7 @@ const capitalizeEachWordFirstLetter = (text) => {
         element = document.getElementById("address");
       } else if (firstErrorField === "email") {
         element = document.getElementById("email");
-      } 
-      
-      else {
+      } else {
         // Try to find by ID first, then by name, then by specific selectors
         element =
           document.getElementById(firstErrorField) ||
@@ -1003,10 +1027,10 @@ const capitalizeEachWordFirstLetter = (text) => {
   };
 
   const capitalizeFirstLetter = (name) => {
-  if (!name) return '';
-  // Just capitalize first letter, keep rest as user typed
-  return name.charAt(0).toUpperCase() + name.slice(1);
-};
+    if (!name) return "";
+    // Just capitalize first letter, keep rest as user typed
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -1021,9 +1045,10 @@ const capitalizeEachWordFirstLetter = (text) => {
     const stateName =
       states.find((s) => s.isoCode === selectedState)?.isoCode || "";
     const cityName = cities.find((c) => c.name === selectedCity)?.name || "";
-     const capitalizedFirstName = capitalizeFirstLetterOnly(formData.firstName);
-       const capitalizedFullName = capitalizeEachWordFirstLetter(formData.fullName);
-    
+    const capitalizedFirstName = capitalizeFirstLetterOnly(formData.firstName);
+    const capitalizedFullName = capitalizeEachWordFirstLetter(
+      formData.fullName,
+    );
 
     const formPayload = new FormData();
 
@@ -1173,6 +1198,7 @@ const capitalizeEachWordFirstLetter = (text) => {
         email: "Please enter email first.",
       }));
       e.target.value = null;
+      scrollToEmailField();
       return;
     }
 
@@ -1367,6 +1393,7 @@ const capitalizeEachWordFirstLetter = (text) => {
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="Enter your email"
+                  maxLength="255"
                   required
                 />
                 <FieldError field="email" />
@@ -1448,7 +1475,7 @@ const capitalizeEachWordFirstLetter = (text) => {
             <div className="col-md-12 d-flex justify-content-start">
               <div className="col-md-3 pb-3 mr-5">
                 <label htmlFor="license_number" className="form-label">
-                  License Number<span className="text-danger">*</span>
+                  Driving License Number<span className="text-danger">*</span>
                 </label>
                 <input
                   name="license_number"
@@ -1456,7 +1483,8 @@ const capitalizeEachWordFirstLetter = (text) => {
                   className={`form-control ${fieldErrors.license_number ? "is-invalid" : ""}`}
                   value={formData.license_number}
                   onChange={handleChange}
-                  placeholder="Enter license number"
+                  placeholder="Enter Driving license number"
+                  maxLength="50"
                   required
                 />
                 <FieldError field="license_number" />
@@ -1990,6 +2018,7 @@ const capitalizeEachWordFirstLetter = (text) => {
                     value={formData.firstName}
                     onChange={handleChange}
                     placeholder="Enter first name"
+                    maxLength="100"
                     required
                   />
                   <FieldError field="firstName" />
@@ -2011,6 +2040,7 @@ const capitalizeEachWordFirstLetter = (text) => {
                     value={formData.lastName}
                     onChange={handleChange}
                     placeholder="Enter last name"
+                    maxLength="100"
                     required
                   />
                   <FieldError field="lastName" />
@@ -2031,6 +2061,7 @@ const capitalizeEachWordFirstLetter = (text) => {
                     className={`form-control border-danger ${fieldErrors.address ? "is-invalid" : ""}`}
                     value={formData.address}
                     onChange={handleChange}
+                    maxLength="255"
                     required
                   />
                   <FieldError field="address" />
@@ -2113,6 +2144,7 @@ const capitalizeEachWordFirstLetter = (text) => {
                     className={`form-control border-danger ${fieldErrors.zipCode ? "is-invalid" : ""}`}
                     value={formData.zipCode}
                     onChange={handleChange}
+                    maxLength="15"
                     required
                   />
                   <FieldError field="zipCode" />
@@ -2964,6 +2996,7 @@ const capitalizeEachWordFirstLetter = (text) => {
                   placeholder="Enter your full name"
                   value={formData.fullName}
                   onChange={handleChange}
+                  maxLength="255"
                   required
                 />
                 <FieldError field="fullName" />
