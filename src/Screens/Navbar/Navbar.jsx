@@ -223,6 +223,16 @@ export const NavbarComponent = () => {
                     <i className="bi bi-shield-lock me-1"></i> Token Generator
                   </Nav.Link>
                 )}
+                   <Nav.Link
+                    as={Link}
+                    to="/auto-assignment"
+                    className={`nav-item mx-2 fw-semibold ${location.pathname === "/auto-assignment"
+                      ? "text-primary"
+                      : "text-dark"
+                      }`}
+                  >
+                    <i className="bi bi-shield-lock me-1"></i> Auto Assignment
+                  </Nav.Link>
 
                 <Nav.Link
                   as={Link}
