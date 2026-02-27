@@ -27,7 +27,7 @@ export const LoginSubmit = createAsyncThunk(
         }
       }
     } catch (error) {
-      toast.error(error.response?.data?.msg || "Login failed");
+      // don't show a toast here; let the interceptor (or calling component) handle it
       return thunkAPI.rejectWithValue(error.response?.data || error.message);
     }
   }

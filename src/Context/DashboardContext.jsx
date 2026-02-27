@@ -12,6 +12,7 @@ const initialState = {
   loading: false,
   selectedCountry: "",
   selectedState: "",
+  selectedCity: "",
   searchQuery: "",
   scrollPosition: 0,
   lastViewedItemId: null,
@@ -27,6 +28,7 @@ const DASHBOARD_ACTIONS = {
   SET_LOADING: "SET_LOADING",
   SET_SELECTED_COUNTRY: "SET_SELECTED_COUNTRY",
   SET_SELECTED_STATE: "SET_SELECTED_STATE",
+   SET_SELECTED_CITY: "SET_SELECTED_CITY",
   SET_SEARCH_QUERY: "SET_SEARCH_QUERY",
   SET_SCROLL_POSITION: "SET_SCROLL_POSITION",
   SET_LAST_VIEWED_ITEM: "SET_LAST_VIEWED_ITEM",
@@ -60,6 +62,9 @@ const dashboardReducer = (state, action) => {
     case DASHBOARD_ACTIONS.SET_SELECTED_STATE:
       return { ...state, selectedState: action.payload };
 
+          case DASHBOARD_ACTIONS.SET_SELECTED_CITY: // Add this case
+      return { ...state, selectedCity: action.payload };
+
     case DASHBOARD_ACTIONS.SET_SEARCH_QUERY:
       return { ...state, searchQuery: action.payload };
 
@@ -74,6 +79,7 @@ const dashboardReducer = (state, action) => {
         ...state,
         selectedCountry: "",
         selectedState: "",
+        selectedCity: "",
         searchQuery: "",
       };
 
@@ -135,6 +141,10 @@ export const DashboardProvider = ({ children }) => {
     setSelectedState: useCallback((state) => {
       dispatch({ type: DASHBOARD_ACTIONS.SET_SELECTED_STATE, payload: state });
     }, []),
+      setSelectedCity: useCallback((city) => { 
+    dispatch({ type: DASHBOARD_ACTIONS.SET_SELECTED_CITY, payload: city });
+  }, []),
+
 
     setSearchQuery: useCallback((query) => {
       dispatch({ type: DASHBOARD_ACTIONS.SET_SEARCH_QUERY, payload: query });

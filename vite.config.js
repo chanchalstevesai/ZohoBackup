@@ -7,7 +7,8 @@ export default defineConfig({
   server: {
     open: true, 
      allowedHosts: [
-      'pseudohypertrophic-dowy-kasha.ngrok-free.dev'
+      'pseudohypertrophic-dowy-kasha.ngrok-free.dev',
+      'darren-numeric-condemnably.ngrok-free.dev',
     ]
   }
 })

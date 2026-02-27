@@ -50,6 +50,7 @@ export const Login = () => {
     } catch (err) {
       setLoading(false);
       console.error("Login failed:", err);
+
     }
   };
 

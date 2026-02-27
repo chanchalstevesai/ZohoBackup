@@ -55,6 +55,11 @@ export const Dashboard = () => {
       if (selectedState) params.state = selectedState;
       if (state.selectedCity) params.city = state.selectedCity;
 
+      // DEBUG: log the computed params so we can verify the city value is present
+      // Remove these logs after verification.
+      // eslint-disable-next-line no-console
+      console.log("fetchUsers params:", params);
+
       actions.setLoading(true);
 
       try {
@@ -77,7 +82,7 @@ export const Dashboard = () => {
         actions.setLoading(false);
       }
     },
-    [dispatch, searchQuery, selectedCountry, selectedState, actions, hasMore]
+    [dispatch, searchQuery, selectedCountry, selectedState, state.selectedCity, actions, hasMore]
   );
 
   useEffect(() => {
@@ -92,10 +97,7 @@ export const Dashboard = () => {
     }
   }, [page]);
 
-  // avoid firing the reset logic on the initial mount – it already runs
-  // above, and the dependency array of this effect includes values which
-  // start out empty/undefined. without a guard the timeout would execute a
-  // second fetchUsers(1, true) ~500ms later.
+
   const isFirstFilterEffect = useRef(true);
 
   useEffect(() => {
@@ -110,27 +112,58 @@ export const Dashboard = () => {
       fetchUsers(1, true);
     }, 500);
     return () => clearTimeout(timer);
-  }, [searchQuery, selectedCountry, selectedState]);
+    }, [searchQuery, selectedCountry, selectedState, state.selectedCity]);
+
 
   useEffect(() => {
-    const userRole = localStorage.getItem("role");
-    setRole(userRole);
+  const userRole = localStorage.getItem("role");
+  setRole(userRole);
+
+  if (userRole?.toLowerCase() === "member") {
     dispatch(getPunchTime())
       .unwrap()
       .then((res) => {
         setTimeout(() => checkPunchReminder(res.logged_track), 200);
-      });
+      })
+      .catch(console.error);
+  }
 
-    dispatch(GetCountryStateApi())
+  dispatch(GetCountryStateApi())
+    .unwrap()
+    .then((res) => {
+      setCountries(res.countries || []);
+      setStates(res.states || []);
+      setCities(res.cities || []);
+    })
+    .catch(console.error);
+}, [dispatch]);
+
+
+  useEffect(() => {
+    if (!selectedState) {
+      setCities([]);
+      return;
+    }
+      const params = {
+    country: selectedCountry,
+    state: selectedState,
+  };
+    if (state.selectedCity) {
+    params.city = state.selectedCity;
+  }
+
+    dispatch(
+      GetCountryStateApi((params))
+    )
       .unwrap()
       .then((res) => {
-        setCountries(res.countries || []);
-        setStates(res.states || []);
         setCities(res.cities || []);
       })
       .catch(console.error);
   }, [dispatch, selectedCountry, selectedState, state.selectedCity]);
+  
 
+  
   const handleScroll = useCallback(() => {
     if (loading || isFetchingRef.current || !hasMore) return;
     const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
@@ -172,9 +205,24 @@ export const Dashboard = () => {
   };
 
   const handleSearch = (e) => actions.setSearchQuery(e.target.value);
-  const handleCountryChange = (e) => actions.setSelectedCountry(e.target.value);
-  const handleStateChange = (e) => actions.setSelectedState(e.target.value);
-  const handleCityChange = (e) => actions.setSelectedCity(e.target.value);
+  const handleCountryChange = (e) => {
+    const country = e.target.value;
+    actions.setSelectedCountry(country);
+    actions.setSelectedState("");
+    actions.setSelectedCity("");
+  };
+  const handleStateChange = (e) => {
+    const stateVal = e.target.value;
+    actions.setSelectedState(stateVal);
+    actions.setSelectedCity("");
+  };
+  const handleCityChange = (e) => {
+    const city = e.target.value;
+    // DEBUG: log selection
+    // eslint-disable-next-line no-console
+    console.log("city selected:", city);
+    actions.setSelectedCity(city);
+  };
 
   const checkPunchReminder = (loggedTrack = {}) => {
     const today = new Date().toISOString().split("T")[0];
@@ -338,7 +386,7 @@ export const Dashboard = () => {
         </Modal>
       )}
       <div
-        className="p-5 d-flex justify-content-center"
+        className="p-2 p-sm-3 p-md-4 d-flex justify-content-center"
         style={{
           background: "linear-gradient(135deg, #fffbe6, #f7e0b5)",
           minHeight: "100vh",
@@ -496,3 +544,5 @@ export const Dashboard = () => {
     </>
   );
 };
+
+

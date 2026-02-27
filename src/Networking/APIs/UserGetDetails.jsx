@@ -34,6 +34,7 @@ export const GetuserList = createAsyncThunk(
 export const GetuserDetail = createAsyncThunk(
   "get/GetuserDetail",
   async ({ id }, thunkAPI) => {
+    console.log("GetuserDetail")
     try {
       const response = await axiosInstance.get(`${userDetail}/${id}`);
 
@@ -67,7 +68,11 @@ export const GetCountryStateApi = createAsyncThunk(
       const query = { status: params.status };
       if (params.country) query.country = params.country;
       if (params.state) query.state = params.state;
+      if (params.city) query.city = params.city; // support filtering/location by city
 
+      // DEBUG: log the query object when running location fetch
+      // eslint-disable-next-line no-console
+      console.log("GetCountryStateApi query", query);
       const response = await axiosInstance.get("subcontractor/location", {
         params: query,
       });

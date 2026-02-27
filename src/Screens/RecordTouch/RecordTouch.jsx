@@ -90,8 +90,6 @@ export const RecordTouch = () => {
   }, [dispatch, selectedCountry, selectedState]);
 
   useEffect(() => {
-    // whenever the filters/search change we want to reset the list to
-    // page 1 and load fresh data. this effect runs on mount as well.
     setPage(1);
     setHasMore(true);
     fetchUsers(1, true);
@@ -138,7 +136,7 @@ export const RecordTouch = () => {
   }, [handleScroll]);
 
   const handleView = (userId) => {
-    dispatch(GetuserDetail({ id: userId }));
+    // dispatch(GetuserDetail({ id: userId }));
     navigate(`/RecordTouchView/${userId}`);
   };
 

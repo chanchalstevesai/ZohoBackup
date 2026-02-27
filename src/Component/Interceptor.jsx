@@ -44,9 +44,15 @@ axiosInstance.interceptors.response.use(
       "An error occurred.";
     //console.log(message, "message");
 
-    if (status === 401 && message == "Token has expired") {
-      localStorage.removeItem("token");
-      window.location.href = "/login";
+    if (status === 401) {
+      // show any 401 message, not just expired token
+      if (message === "Token has expired") {
+        localStorage.removeItem("token");
+        window.location.href = "/login";
+        return Promise.reject(error);
+      }
+      // generic unauthorized error (such as bad credentials)
+      toast.error(message || "Unauthorized. Please check your credentials.");
     } else if ([400, 403, 404, 409].includes(status)) {
       let errorMessage = "An error occurred. Please try again.";
       switch (status) {

@@ -39,7 +39,9 @@ export const RecordTouchView = () => {
     setLoading(true);
     (async () => {
       try {
+        console.log("testmcbn")
         await dispatch(GetuserDetail({ id: userId })).unwrap();
+
       } catch (error) {
         console.error("Failed to load user details:", error);
         toast.error("Failed to load user details.");
@@ -48,6 +50,7 @@ export const RecordTouchView = () => {
       }
     })();
   }, [dispatch, userId]);
+  
 
   useEffect(() => {
     if (userData?.notes) {
@@ -120,7 +123,7 @@ export const RecordTouchView = () => {
 
     // Base64 payload size guard: skip if >5MB to avoid browser freeze
     if (!resume.startsWith("http://") && !resume.startsWith("https://")) {
-      const base64Length = resume.length - (resume.length / 8) * 2; // rough bytes estimate
+      const base64Length = resume.length - (resume.length / 8) * 2; 
       const maxBytes = 5 * 1024 * 1024;
       if (base64Length > maxBytes) {
         toast.warn("File is larger than 5MB and cannot be previewed.");
@@ -194,6 +197,7 @@ export const RecordTouchView = () => {
   };
 
   const handleSaveNote = async () => {
+    console.log("handleSaveNote")
     if (!note.trim()) {
       toast.warning("Note cannot be empty.");
       return;
