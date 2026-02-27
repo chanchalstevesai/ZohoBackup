@@ -48,7 +48,7 @@ export const SlidingMenu = () => {
       {
       to: "/auto-assignment",
       label: "Auto Assignment",
-      icon: "bi bi-shield-lock",
+      icon: "bi bi-arrow-repeat me-1",
     },
 
     {

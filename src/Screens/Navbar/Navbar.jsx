@@ -263,7 +263,10 @@ export const NavbarComponent = () => {
                       : "text-dark"
                   }`}
                 >
-                  <i className="bi bi-shield-lock me-1"></i> Auto Assignment
+                  {/* <i className="bi bi-shield-lock me-1"></i> Auto Assignment */}
+          
+                  <i className="bi bi-arrow-repeat me-1"></i> Auto Assignment
+
                 </Nav.Link>
 
                 <Nav.Link
