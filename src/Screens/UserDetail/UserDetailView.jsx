@@ -61,7 +61,7 @@ export const UserDetailView = () => {
     }
 
     const confirmDelete = window.confirm(
-      "Are you sure you want to delete this guard?"
+      "Are you sure you want to delete this guard?",
     );
     if (!confirmDelete) return;
 
@@ -74,7 +74,7 @@ export const UserDetailView = () => {
     } catch (error) {
       console.error("Delete Guard Failed:", error);
       toast.error(
-        error?.message || "Failed to delete guard. Please try again later."
+        error?.message || "Failed to delete guard. Please try again later.",
       );
     }
   };
@@ -221,12 +221,12 @@ export const UserDetailView = () => {
           status: "approved",
           id,
           date: new Date()?.toISOString(),
-        })
+        }),
       ).unwrap();
       if (res.msg === "Data inserted in Zoho CRM with file(s)") {
         setApproved(true);
         toast.success(
-          "User approved successfully! Please upload the badge ID."
+          "User approved successfully! Please upload the badge ID.",
         );
         dispatch(GetuserList());
       } else {
@@ -258,7 +258,7 @@ export const UserDetailView = () => {
           status: "not approved",
           id,
           date: new Date()?.toISOString(),
-        })
+        }),
       ).unwrap();
       toast.success("User declined successfully.");
       setTimeout(() => {
@@ -297,7 +297,7 @@ export const UserDetailView = () => {
   return (
     <>
       <div
-        className="p-4 p-md-5"
+        className="p-2 p-sm-3 p-md-4"
         style={{
           background: "linear-gradient(135deg, #fffbe6, #f7e0b5)",
           borderTopLeftRadius: "12px",
@@ -313,20 +313,19 @@ export const UserDetailView = () => {
                   className=" card shadow-lg p-4"
                   style={{ borderRadius: "12px", background: "#fffef9" }}
                 >
-                  <div className="position-relative mb-4 text-center">
-                    <h4 className="fw-bold text-dark mb-0">
-                      <i className="bi bi-person-lines-fill me-2 text-warning"></i>
+                  <div className="relative mb-4 text-center">
+                    <h4 className="font-bold text-gray-900 mb-0 flex items-center justify-start md:justify-center">
+                      <i className="bi bi-person-lines-fill mr-2 text-yellow-500"></i>
                       GUARD DETAILS
                     </h4>
-                    <hr className="w-75 mx-auto border-warning mt-2" />
+                    <hr className="w-3/4 mx-auto border-yellow-500 mt-2" />
 
                     <i
-                      className="bi bi-trash3-fill text-danger position-absolute"
+                      className="bi bi-trash3-fill text-red-500 absolute cursor-pointer hover:text-red-700 transition-colors duration-200"
                       style={{
                         right: "0px",
                         top: "-6px",
                         fontSize: "1.5rem",
-                        cursor: "pointer",
                       }}
                       onClick={() => handleDeleteGuard(userData?.id)}
                       title="Delete Guard"
@@ -653,8 +652,14 @@ export const UserDetailView = () => {
                       <div className="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
                         <div>
                           <i className="bi bi-file-earmark-text me-2"></i>
-                          {getFileName(userData?.resume) ||
-                            "No resume uploaded"}
+                          {/* {getFileName(userData?.resume) ||
+                            "No resume uploaded"} */}
+                                {getFileName(userData?.resume)
+                            ? getFileName(userData?.resume).length > 10
+                              ? getFileName(userData?.resume).substring(0, 10) +
+                                "..."
+                              : getFileName(userData?.resume)
+                            : "No resume uploaded"} 
                         </div>
 
                         {userData.resume && (
@@ -697,7 +702,7 @@ export const UserDetailView = () => {
                     {userData.guard_form_submit_on &&
                     !isNaN(new Date(userData.guard_form_submit_on).getTime())
                       ? new Date(
-                          userData.guard_form_submit_on
+                          userData.guard_form_submit_on,
                         ).toLocaleDateString("en-US")
                       : "-"}
                   </div>
@@ -857,3 +862,6 @@ export const UserDetailView = () => {
     </>
   );
 };
+
+
+

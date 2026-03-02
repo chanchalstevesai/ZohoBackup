@@ -40,15 +40,16 @@ export const SlidingMenu = () => {
       label: "Member Time",
       icon: "bi bi-people-fill",
     },
-    {
-      to: "/token-generator",
-      label: "Token Generator",
-      icon: "bi bi-shield-lock",
-    },
+
       {
       to: "/auto-assignment",
       label: "Auto Assignment",
       icon: "bi bi-arrow-repeat me-1",
+    },
+      {
+      to: "/token-generator",
+      label: "Token Generator",
+      icon: "bi bi-shield-lock",
     },
 
     {
@@ -60,6 +61,7 @@ export const SlidingMenu = () => {
         { to: "/guard-swift-work-list", label: "Entries" },
       ],
     },
+      
   ];
 
   const filteredMenuItems =

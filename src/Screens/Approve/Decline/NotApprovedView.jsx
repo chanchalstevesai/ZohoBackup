@@ -213,537 +213,541 @@ export const NotApprovedView = () => {
 
   return (
     <div>
-      {userData ? (
+  {userData ? (
+    <div
+      className="container-fluid d-flex flex-column flex-lg-row justify-content-center"
+      style={{
+        background: "linear-gradient(135deg, #fff8dc, #fceabb)",
+        minHeight: "100vh",
+        padding: "20px",
+      }}
+    >
+      <div
+        className="col-12 col-lg-8 mx-2 card shadow position-relative"
+        style={{ borderRadius: "12px" }}
+      >
+        {/* Large Watermark Overlay */}
         <div
-          className="col-md-12 d-flex justify-content-center"
           style={{
-            background: "linear-gradient(135deg, #fff8dc, #fceabb)",
-            minHeight: "100vh",
-            padding: "20px",
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%) rotate(-30deg)",
+            zIndex: 1,
+            pointerEvents: "none",
+            opacity: 0.2,
+          }}
+        >
+          <img
+            src="/disqualify.png"
+            alt="Approved Watermark"
+            style={{
+              width: "min(400px, 70vw)",
+              maxWidth: "80vw",
+              height: "auto",
+            }}
+          />
+        </div>
+
+        <div
+          className="shadow-sm"
+          style={{
+            borderRadius: "12px",
+            background: "#fffef9",
+            overflow: "hidden",
+            position: "relative",
+            zIndex: 2,
           }}
         >
           <div
-            className="col-md-8 mx-2 card shadow"
-            style={{ borderRadius: "12px" }}
+            className="card-header d-flex flex-wrap justify-content-between align-items-center"
+            style={{
+              backgroundColor: "#d4a52e",
+              borderTopLeftRadius: "12px",
+              borderTopRightRadius: "12px",
+              fontSize: "clamp(16px, 4vw, 20px)",
+              padding: "15px",
+            }}
           >
-            {/* Large Watermark Overlay */}
-            <div
-              style={{
-                position: "absolute",
-                top: "50%",
-                left: "50%",
-                transform: "translate(-50%, -50%) rotate(-30deg)",
-                zIndex: 1,
-                pointerEvents: "none",
-                opacity: 0.2,
-              }}
-            >
-              <img
-                src="/disqualify.png"
-                alt="Approved Watermark"
-                style={{
-                  width: "400px",
-                  maxWidth: "80vw",
-                  height: "auto",
-                }}
-              />
+            <div className="text-black fw-bold">GUARD DETAILS</div>
+          </div>
+        </div>
+        
+        <div
+          className="p-3 p-sm-4"
+          style={{ borderRadius: "12px", background: "#fffef9" }}
+        >
+          <div className="card mb-3 shadow-sm border-0">
+            <div className="card-header bg-warning-subtle fw-bold">
+              <i className="bi bi-person-fill me-2"></i>Personal Details
             </div>
-
-            <div
-              className="shadow-sm"
-              style={{
-                borderRadius: "12px",
-                background: "#fffef9",
-                overflow: "hidden",
-                position: "relative",
-                zIndex: 2,
-              }}
-            >
-              <div
-                className="card-header d-flex justify-content-between align-items-center"
-                style={{
-                  backgroundColor: "#d4a52e",
-                  borderTopLeftRadius: "12px",
-                  borderTopRightRadius: "12px",
-                  fontSize: "20px",
-                  padding: "15px",
-                }}
-              >
-                <div className="text-black fw-bold">GUARD DETAILS</div>
-
-                {/* <div className="d-flex align-items-center">
-                <div className="text-danger fw-bold">NOT APPROVED</div>
-                <img
-                  src="https://cdn-icons-png.flaticon.com/512/1828/1828665.png"
-                  alt="Approved"
-                  style={{ width: "20px", height: "20px", marginLeft: "8px" }}
-                />
-              </div>
-            </div> */}
+            <div className="card-body">
+              <div className="row g-3">
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>First Name:</strong> {userData.first_name}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Last Name:</strong> {userData.last_name}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Full Name:</strong> {userData.full_name}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Gender:</strong> {userData.gender}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Ethnicity:</strong> {userData.ethnicity}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Veteran Status:</strong> {userData.veteran_status}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Disability Status:</strong>{" "}
+                  {userData.disability_status}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Background:</strong> {userData.background}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>License:</strong> {userData.license}
+                </div>
               </div>
             </div>
-            <div
-              className=" p-4"
-              style={{ borderRadius: "12px", background: "#fffef9" }}
-            >
-              <div className="card mb-3 shadow-sm border-0">
-                <div className="card-header bg-warning-subtle fw-bold">
-                  <i className="bi bi-person-fill me-2"></i>Personal Details
+          </div>
+
+          <div className="card mb-3 shadow-sm border-0">
+            <div className="card-header bg-info-subtle fw-bold">
+              <i className="bi bi-envelope-fill me-2"></i>Contact Info
+            </div>
+            <div className="card-body">
+              <div className="row g-3">
+                <div className="col-12 col-sm-6">
+                  <strong>Email:</strong> {userData.email}
                 </div>
-                <div className="card-body row g-3">
-                  <div className="col-md-4">
-                    <strong>First Name:</strong> {userData.first_name}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Last Name:</strong> {userData.last_name}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Full Name:</strong> {userData.full_name}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Gender:</strong> {userData.gender}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Ethnicity:</strong> {userData.ethnicity}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Veteran Status:</strong> {userData.veteran_status}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Disability Status:</strong>{" "}
-                    {userData.disability_status}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Background:</strong> {userData.background}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>License:</strong> {userData.license}
-                  </div>
+                <div className="col-12 col-sm-6">
+                  <strong>Cell Phone:</strong> {userData.cell_phone}
                 </div>
               </div>
+            </div>
+          </div>
 
-              <div className="card mb-3 shadow-sm border-0">
-                <div className="card-header bg-info-subtle fw-bold">
-                  <i className="bi bi-envelope-fill me-2"></i>Contact Info
+          <div className="card mb-3 shadow-sm border-0">
+            <div className="card-header bg-primary-subtle text-primary fw-bold">
+              <i className="bi bi-geo-alt-fill me-2"></i>Address
+            </div>
+            <div className="card-body">
+              <div className="row g-3">
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>City:</strong> {userData.city}
                 </div>
-                <div className="card-body row g-3">
-                  <div className="col-md-4">
-                    <strong>Email:</strong> {userData.email}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Cell Phone:</strong> {userData.cell_phone}
-                  </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>State:</strong> {userData.state}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Country:</strong> {userData.country}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Street Address:</strong> {userData.street_address}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Zip Code:</strong> {userData.zip_code}
                 </div>
               </div>
+            </div>
+          </div>
 
-              <div className="card mb-3 shadow-sm border-0">
-                <div className="card-header bg-primary-subtle text-primary fw-bold">
-                  <i className="bi bi-geo-alt-fill me-2"></i>Address
+          <div className="card mb-3 shadow-sm border-0">
+            <div className="card-header bg-success-subtle text-success fw-bold">
+              <i className="bi bi-sliders2-vertical me-2"></i>Preferences
+            </div>
+            <div className="card-body">
+              <div className="row g-3">
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>On Call:</strong>{" "}
+                  <span
+                    className={`badge ${
+                      userData.on_call ? "bg-success" : "bg-secondary"
+                    }`}
+                  >
+                    {userData.on_call}
+                  </span>
                 </div>
-                <div className="card-body row g-3">
-                  <div className="col-md-4">
-                    <strong>City:</strong> {userData.city}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>State:</strong> {userData.state}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Country:</strong> {userData.country}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Street Address:</strong> {userData.street_address}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Zip Code:</strong> {userData.zip_code}
-                  </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Job Alerts:</strong>{" "}
+                  <span
+                    className={`badge ${
+                      userData.job_alerts ? "bg-success" : "bg-secondary"
+                    }`}
+                  >
+                    {userData.job_alerts}
+                  </span>
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Smartphone:</strong> {userData.smartphone}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Transport:</strong> {userData.transport}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Referral:</strong> {userData.referral}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Privacy Consent:</strong>{" "}
+                  <span
+                    className={`badge ${
+                      userData.privacy_consent ? "bg-success" : "bg-danger"
+                    }`}
+                  >
+                    {userData.privacy_consent ? "Yes" : "No"}
+                  </span>
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Armed:</strong> {userData.armed}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>UnArmed:</strong> {userData.unarmed}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>License Number:</strong> {userData.license_number}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Expiration Date:</strong>{" "}
+                  {userData?.expiration_date
+                    ? (() => {
+                        const date = new Date(userData.expiration_date);
+                        const month = String(date.getMonth() + 1).padStart(
+                          2,
+                          "0"
+                        );
+                        const day = String(date.getDate()).padStart(2, "0");
+                        const year = String(date.getFullYear()).slice(-2);
+                        return `${month}/${day}/${year}`;
+                      })()
+                    : "N/A"}
+                </div>
+                <div className="col-12 col-sm-6 col-md-4">
+                  <strong>Speaking English:</strong>{" "}
+                  {userData.english_language}
                 </div>
               </div>
+            </div>
+          </div>
 
-              <div className="card mb-3 shadow-sm border-0">
-                <div className="card-header bg-success-subtle text-success fw-bold">
-                  <i className="bi bi-sliders2-vertical me-2"></i>Preferences
-                </div>
-                <div className="card-body row g-3">
-                  <div className="col-md-4">
-                    <strong>On Call:</strong>{" "}
-                    <span
-                      className={`badge ${
-                        userData.on_call ? "bg-success" : "bg-secondary"
-                      }`}
+          <div className="card mb-3 shadow-sm border-0">
+            <div className="card-header bg-dark text-white fw-bold">
+              <i className="bi bi-images me-2"></i>All Uploaded Images
+            </div>
+            <div className="card-body">
+              <div className="row g-3">
+                {[
+                  "driver_license",
+                  "firewatch_certificate",
+                  "security_guard_license",
+                  "social_security_card",
+                ].map((key) => {
+                  const imageUrl = userData?.[key];
+                  if (!imageUrl) return null;
+                  return (
+                    <div
+                      className="col-6 col-sm-4 col-md-3 d-flex justify-content-center align-items-center"
+                      key={key}
                     >
-                      {userData.on_call}
-                    </span>
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Job Alerts:</strong>{" "}
-                    <span
-                      className={`badge ${
-                        userData.job_alerts ? "bg-success" : "bg-secondary"
-                      }`}
-                    >
-                      {userData.job_alerts}
-                    </span>
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Smartphone:</strong> {userData.smartphone}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Transport:</strong> {userData.transport}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Referral:</strong> {userData.referral}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Privacy Consent:</strong>{" "}
-                    <span
-                      className={`badge ${
-                        userData.privacy_consent ? "bg-success" : "bg-danger"
-                      }`}
-                    >
-                      {userData.privacy_consent ? "Yes" : "No"}
-                    </span>
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Armed:</strong> {userData.armed}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>UnArmed:</strong> {userData.unarmed}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>License Number:</strong> {userData.license_number}
-                  </div>
-                  <div className="col-md-4">
-                    <strong>Expiration Date:</strong>{" "}
-                    {userData?.expiration_date
-                      ? (() => {
-                          const date = new Date(userData.expiration_date);
-                          const month = String(date.getMonth() + 1).padStart(
-                            2,
-                            "0"
-                          );
-                          const day = String(date.getDate()).padStart(2, "0");
-                          const year = String(date.getFullYear()).slice(-2);
-                          return `${month}/${day}/${year}`;
-                        })()
-                      : "N/A"}
-                  </div>
-
-                  <div className="col-md-4">
-                    <strong>Speaking English:</strong>{" "}
-                    {userData.english_language}
-                  </div>
-                </div>
-              </div>
-
-              <div className="card mb-3 shadow-sm border-0">
-                <div className="card-header bg-dark text-white fw-bold">
-                  <i className="bi bi-images me-2"></i>All Uploaded Images
-                </div>
-                <div className="card-body row g-3">
-                  {[
-                    "driver_license",
-                    "firewatch_certificate",
-                    "security_guard_license",
-                    "social_security_card",
-                  ].map((key) => {
-                    // AWS URL is directly in userData[key] (presigned URL)
-                    const imageUrl = userData?.[key];
-                    if (!imageUrl) return null;
-                    return (
-                      <div
-                        className="col-md-3 col-sm-6 d-flex justify-content-center align-items-center"
-                        key={key}
-                      >
-                        <div className="text-center">
-                          <p className="fw-bold text-capitalize">
-                            {key.replace(/_/g, " ")}
-                          </p>
-                          <img
-                            src={imageUrl}
-                            alt={key}
-                            className="img-thumbnail shadow-sm"
-                            style={{
-                              height: "150px",
-                              width: "220px",
-                              objectFit: "cover",
-                              borderRadius: "10px",
-                              cursor: "pointer",
-                            }}
-                            onClick={() => setSelectedImage(imageUrl)}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-
-                  {/* Headshot image - AWS URL is directly in userData.images */}
-                  {userData?.images && (
-                    <div className="col-md-3 col-sm-6 text-center">
-                      <p className="fw-bold">HeadShot</p>
-                      <div className="d-flex justify-content-center">
+                      <div className="text-center w-100">
+                        <p className="fw-bold text-capitalize small text-truncate">
+                          {key.replace(/_/g, " ")}
+                        </p>
                         <img
-                          src={userData.images}
-                          alt="Headshot"
-                          className="img-thumbnail shadow-sm"
+                          src={imageUrl}
+                          alt={key}
+                          className="img-thumbnail shadow-sm w-100"
                           style={{
-                            height: "150px",
-                            width: "220px",
+                            height: "120px",
                             objectFit: "cover",
                             borderRadius: "10px",
                             cursor: "pointer",
                           }}
-                          onClick={() => setSelectedImage(userData.images)}
+                          onClick={() => setSelectedImage(imageUrl)}
                         />
                       </div>
                     </div>
-                  )}
-                  {userData?.security_guard_license === null && (
-                    <p className="mt-3 mb-0 w-100">
-                      <span className="fw-bold">Note:-</span> Security Guard
-                      License is not required in this state (as marked by the
-                      guard).
-                    </p>
-                  )}
-                </div>
-              </div>
+                  );
+                })}
 
-              {selectedImage && (
-                <div
-                  className="modal fade show d-block"
-                  tabIndex="-1"
-                  style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
-                  onClick={() => setSelectedImage(null)}
-                >
-                  <div className="modal-dialog modal-dialog-centered modal-xl">
-                    <div className="modal-content bg-transparent border-0 text-center">
-                      <img
-                        src={selectedImage}
-                        alt="Preview"
-                        className="img-fluid rounded"
-                        style={{ maxHeight: "90vh", objectFit: "contain" }}
-                      />
-                      <button
-                        className="btn btn-light mt-3 mx-auto"
-                        style={{ width: "100px" }}
-                        onClick={() => setSelectedImage(null)}
-                      >
-                        Close
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="card mb-3 shadow-sm border-0">
-                <div className="card-header bg-dark text-white fw-bold">
-                  <i className="bi bi-camera-video-fill me-2"></i>
-                  Verification Video
-                </div>
-                <div className="card-body">
-                  {userData?.video_url ? (
+                {userData?.images && (
+                  <div className="col-6 col-sm-4 col-md-3 text-center">
+                    <p className="fw-bold small">HeadShot</p>
                     <div className="d-flex justify-content-center">
-                      <video
-                        src={userData.video_url}
-                        controls
+                      <img
+                        src={userData.images}
+                        alt="Headshot"
+                        className="img-thumbnail shadow-sm w-100"
                         style={{
-                          width: "100%",
-                          maxWidth: "400px",
-                          maxHeight: "225px",
+                          height: "120px",
+                          objectFit: "cover",
                           borderRadius: "10px",
-                          boxShadow: "0 0.5rem 1rem rgba(0,0,0,0.15)",
-                          backgroundColor: "black",
+                          cursor: "pointer",
                         }}
-                      >
-                        Your browser does not support the video tag.
-                      </video>
+                        onClick={() => setSelectedImage(userData.images)}
+                      />
                     </div>
-                  ) : (
-                    <p className="text-muted mb-0 text-center">
-                      No verification video uploaded.
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="card mb-3 shadow-sm border-0">
-                <div className="card-header bg-light fw-bold">
-                  <i className="bi bi-journal-text me-2"></i>Admin Notes
-                </div>
-                <div className="card-body">
-                  <textarea
-                    className="form-control"
-                    rows="4"
-                    placeholder="Write your notes here..."
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                  />
-                  <div className="text-end mt-3">
-                    <button
-                      className="btn btn-primary btn-sm"
-                      onClick={handleSaveNote}
-                      disabled={savingNote}
-                    >
-                      {savingNote ? (
-                        <>
-                          <span className="spinner-border spinner-border-sm me-2"></span>
-                          Saving...
-                        </>
-                      ) : (
-                        <>
-                          <i className="bi bi-save me-2"></i>Save Note
-                        </>
-                      )}
-                    </button>
                   </div>
-                </div>
+                )}
               </div>
-
-              <div className="card mb-3 shadow-sm border-0">
-                <div className="card-header bg-secondary-subtle fw-bold">
-                  <i className="bi bi-file-earmark-text-fill me-2"></i>Resume
-                  Document
-                </div>
-                <div className="card-body">
-                  <div className="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
-                    <div>
-                      <i className="bi bi-file-earmark-text me-2"></i>
-                      {getFileName(userData?.resume) || "No resume uploaded"}
-                    </div>
-
-                    {userData.resume && (
-                      <button
-                        className="btn btn-outline-primary btn-sm"
-                        onClick={() => handleFilePreview(userData)}
-                      >
-                        <i className="bi bi-eye me-1"></i>Preview
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="text-center mt-4 d-flex justify-content-center flex-column flex-sm-row align-items-center gap-3">
-                <button
-                  className="btn btn-success btn-lg rounded-pill px-4 shadow"
-                  onClick={handleApproveClick}
-                >
-                  <i className="bi bi-check-circle-fill me-2"></i> Approve
-                </button>
-              </div>
-
-              <div
-                className="card-footer text-center text-muted mt-4"
-                style={{ fontSize: "14px" }}
-              >
-                <div>
-                  <strong>Disqualified by</strong> : {userData.status_change_by}
-                </div>
-                <i className="bi bi-clock-history me-1"></i>
-                <strong>Form submit on</strong>:{" "}
-                {userData.guard_form_submit_on &&
-                !isNaN(new Date(userData.guard_form_submit_on).getTime())
-                  ? new Date(userData.guard_form_submit_on).toLocaleDateString(
-                      "en-US"
-                    )
-                  : "-"}
-              </div>
+              {userData?.security_guard_license === null && (
+                <p className="mt-3 mb-0 w-100 small">
+                  <span className="fw-bold">Note:-</span> Security Guard
+                  License is not required in this state (as marked by the
+                  guard).
+                </p>
+              )}
             </div>
           </div>
-          {userData.call_actions !== null && (
-            <div className=" col-md-4">
-              <CallAction userId={userData?.id} isAction={false} />
+
+          {selectedImage && (
+            <div
+              className="modal fade show d-block"
+              tabIndex="-1"
+              style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
+              onClick={() => setSelectedImage(null)}
+            >
+              <div className="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+                <div className="modal-content bg-transparent border-0 text-center">
+                  <img
+                    src={selectedImage}
+                    alt="Preview"
+                    className="img-fluid rounded"
+                    style={{ maxHeight: "90vh", objectFit: "contain" }}
+                  />
+                  <button
+                    className="btn btn-light mt-3 mx-auto"
+                    style={{ width: "100px" }}
+                    onClick={() => setSelectedImage(null)}
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
             </div>
           )}
-        </div>
-      ) : (
-        <div
-          className="d-flex align-items-center justify-content-center"
-          style={{ height: "300px" }}
-        >
-          <Loader />
-        </div>
-      )}
-      {showModal && (
-        <div
-          className="modal fade show d-block"
-          tabIndex="-1"
-          style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
-        >
-          <div className="modal-dialog modal-dialog-centered modal-lg">
-            <div className="modal-content text-center p-3">
-              {!approved ? (
-                <>
-                  <div className="modal-header border-0">
-                    <h5 className="modal-title w-100">Confirm Approval</h5>
-                    <button
-                      type="button"
-                      className="btn-close"
-                      onClick={handleCloseModal}
-                      aria-label="Close"
-                    ></button>
-                  </div>
-                  <div className="modal-body">
-                    <p>Are you sure you want to approve this user?</p>
-                  </div>
-                  <div className="modal-footer d-flex justify-content-center border-0">
-                    <button
-                      className="btn btn-secondary me-2"
-                      onClick={handleCloseModal}
-                      disabled={isApproving}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      className="btn btn-success"
-                      onClick={() => handleConfirmApprove(userData.id)}
-                      disabled={isApproving}
-                    >
-                      {isApproving ? (
-                        <>
-                          <span className="spinner-border spinner-border-sm me-2"></span>
-                          Approving...
-                        </>
-                      ) : (
-                        "Yes, Approve"
-                      )}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <div className="modal-body">
-                  <div className="d-flex flex-column align-items-center mb-4">
-                    <img
-                      src="https://cdn-icons-png.flaticon.com/512/845/845646.png"
-                      alt="Approved"
-                      style={{ width: "80px", height: "80px" }}
-                    />
-                    <p className="mt-3 mb-0 fs-5">
-                      User Approved Successfully!
-                    </p>
-                  </div>
-                  <div className="card shadow-sm mb-3 border-0">
-                    <div className="card-header bg-light fw-bold">
-                      <i className="bi bi-journal-text me-2"></i>FAST GUARD
-                      BADGE ID
-                    </div>
-                    <div className="card-body">
-                      <PassportUploadForm email={userData?.email} />
-                    </div>
-                  </div>
-                  <div className="modal-footer d-flex justify-content-center border-0 mt-3">
-                    <button
-                      className="btn btn-primary"
-                      onClick={handleCloseModal}
-                    >
-                      Finish & Close
-                    </button>
-                  </div>
+
+          <div className="card mb-3 shadow-sm border-0">
+            <div className="card-header bg-dark text-white fw-bold">
+              <i className="bi bi-camera-video-fill me-2"></i>
+              Verification Video
+            </div>
+            <div className="card-body">
+              {userData?.video_url ? (
+                <div className="d-flex justify-content-center">
+                  <video
+                    src={userData.video_url}
+                    controls
+                    className="w-100"
+                    style={{
+                      maxWidth: "400px",
+                      maxHeight: "225px",
+                      borderRadius: "10px",
+                      boxShadow: "0 0.5rem 1rem rgba(0,0,0,0.15)",
+                      backgroundColor: "black",
+                    }}
+                  >
+                    Your browser does not support the video tag.
+                  </video>
                 </div>
+              ) : (
+                <p className="text-muted mb-0 text-center">
+                  No verification video uploaded.
+                </p>
               )}
             </div>
           </div>
+
+          <div className="card mb-3 shadow-sm border-0">
+            <div className="card-header bg-light fw-bold">
+              <i className="bi bi-journal-text me-2"></i>Admin Notes
+            </div>
+            <div className="card-body">
+              <textarea
+                className="form-control"
+                rows="4"
+                placeholder="Write your notes here..."
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+              <div className="text-end mt-3">
+                <button
+                  className="btn btn-primary btn-sm"
+                  onClick={handleSaveNote}
+                  disabled={savingNote}
+                >
+                  {savingNote ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2"></span>
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <i className="bi bi-save me-2"></i>Save Note
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="card mb-3 shadow-sm border-0">
+            <div className="card-header bg-secondary-subtle fw-bold">
+              <i className="bi bi-file-earmark-text-fill me-2"></i>Resume
+              Document
+            </div>
+            <div className="card-body">
+              <div className="p-3 border rounded bg-light d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
+                <div className="text-break">
+                  <i className="bi bi-file-earmark-text me-2"></i>
+                  {/* {getFileName(userData?.resume) || "No resume uploaded"} */}
+                      {getFileName(userData?.resume)
+                            ? getFileName(userData?.resume).length > 10
+                              ? getFileName(userData?.resume).substring(0, 10) +
+                                "..."
+                              : getFileName(userData?.resume)
+                            : "No resume uploaded"}
+                </div>
+
+                {userData.resume && (
+                  <button
+                    className="btn btn-outline-primary btn-sm flex-shrink-0"
+                    onClick={() => handleFilePreview(userData)}
+                  >
+                    <i className="bi bi-eye me-1"></i>Preview
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="text-center mt-4 d-flex justify-content-center flex-column flex-sm-row align-items-center gap-3">
+            <button
+              className="btn btn-success btn-lg rounded-pill px-4 shadow w-30 w-sm-auto"
+              onClick={handleApproveClick}
+            >
+              <i className="bi bi-check-circle-fill me-2"></i> Approve
+            </button>
+          </div>
+
+          <div
+            className="card-footer text-center text-muted mt-4 small"
+            style={{ fontSize: "14px" }}
+          >
+            <div className="text-break">
+              <strong>Disqualified by</strong> : {userData.status_change_by}
+            </div>
+            <div>
+              <i className="bi bi-clock-history me-1"></i>
+              <strong>Form submit on</strong>:{" "}
+              {userData.guard_form_submit_on &&
+              !isNaN(new Date(userData.guard_form_submit_on).getTime())
+                ? new Date(userData.guard_form_submit_on).toLocaleDateString(
+                    "en-US"
+                  )
+                : "-"}
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      {userData.call_actions !== null && (
+        <div className="col-12 col-lg-4 mt-4 mt-lg-0">
+          <CallAction userId={userData?.id} isAction={false} />
         </div>
       )}
     </div>
+  ) : (
+    <div
+      className="d-flex align-items-center justify-content-center"
+      style={{ height: "300px" }}
+    >
+      <Loader />
+    </div>
+  )}
+  
+  {showModal && (
+    <div
+      className="modal fade show d-block"
+      tabIndex="-1"
+      style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+    >
+      <div className="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div className="modal-content text-center p-2 p-sm-3">
+          {!approved ? (
+            <>
+              <div className="modal-header border-0">
+                <h5 className="modal-title w-100">Confirm Approval</h5>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={handleCloseModal}
+                  aria-label="Close"
+                ></button>
+              </div>
+              <div className="modal-body">
+                <p>Are you sure you want to approve this user?</p>
+              </div>
+              <div className="modal-footer d-flex justify-content-center border-0 flex-wrap">
+                <button
+                  className="btn btn-secondary me-2"
+                  onClick={handleCloseModal}
+                  disabled={isApproving}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="btn btn-success"
+                  onClick={() => handleConfirmApprove(userData.id)}
+                  disabled={isApproving}
+                >
+                  {isApproving ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2"></span>
+                      Approving...
+                    </>
+                  ) : (
+                    "Yes, Approve"
+                  )}
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="modal-body">
+              <div className="d-flex flex-column align-items-center mb-4">
+                <img
+                  src="https://cdn-icons-png.flaticon.com/512/845/845646.png"
+                  alt="Approved"
+                  style={{ width: "min(80px, 15vw)", height: "auto" }}
+                />
+                <p className="mt-3 mb-0 fs-5">User Approved Successfully!</p>
+              </div>
+              <div className="card shadow-sm mb-3 border-0">
+                <div className="card-header bg-light fw-bold">
+                  <i className="bi bi-journal-text me-2"></i>FAST GUARD
+                  BADGE ID
+                </div>
+                <div className="card-body">
+                  <PassportUploadForm email={userData?.email} />
+                </div>
+              </div>
+              <div className="modal-footer d-flex justify-content-center border-0 mt-3">
+                <button
+                  className="btn btn-primary"
+                  onClick={handleCloseModal}
+                >
+                  Finish & Close
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )}
+</div>
   );
 };

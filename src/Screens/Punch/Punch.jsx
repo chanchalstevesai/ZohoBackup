@@ -176,6 +176,47 @@ export const Punch = () => {
           </button>
         </div>
 
+
+
+{/* <div className="flex flex-col sm:flex-row justify-center sm:justify-around items-stretch sm:items-center gap-3 sm:gap-4 mb-4">
+  <button
+    onClick={handlePunchIn}
+    className={`
+      flex items-center justify-center
+      px-6 sm:px-8 py-3 sm:py-2.5
+      rounded-full font-semibold text-base sm:text-lg
+      transition-all duration-200 transform active:scale-95
+      ${status === "Active" 
+        ? 'bg-gray-100 text-gray-400 border-2 border-gray-300 cursor-not-allowed' 
+        : 'bg-white text-green-600 border-2 border-green-500 hover:bg-green-50 hover:shadow-lg hover:-translate-y-0.5'
+      }
+    `}
+    disabled={status === "Active"}
+  >
+    <i className="bi bi-box-arrow-in-right text-xl sm:text-base me-0 sm:me-2"></i>
+    <span className="hidden sm:inline">Punch In</span>
+    <span className="sm:hidden">In</span>
+  </button>
+  
+  <button
+    onClick={handlePunchOut}
+    className={`
+      flex items-center justify-center
+      px-6 sm:px-8 py-3 sm:py-2.5
+      rounded-full font-semibold text-base sm:text-lg
+      transition-all duration-200 transform active:scale-95
+      ${(status === "Inactive" || !punchInTime)
+        ? 'bg-gray-100 text-gray-400 border-2 border-gray-300 cursor-not-allowed' 
+        : 'bg-white text-red-600 border-2 border-red-500 hover:bg-red-50 hover:shadow-lg hover:-translate-y-0.5'
+      }
+    `}
+    disabled={status === "Inactive" || !punchInTime}
+  >
+    <i className="bi bi-box-arrow-right text-xl sm:text-base me-0 sm:me-2"></i>
+    <span className="hidden sm:inline">Punch Out</span>
+    <span className="sm:hidden">Out</span>
+  </button>
+</div> */}
         <div
           className="card border-0 shadow-sm p-3"
           style={{ borderRadius: "12px", background: "#f8f9fa" }}

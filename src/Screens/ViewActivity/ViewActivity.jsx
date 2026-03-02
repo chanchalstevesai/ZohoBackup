@@ -59,7 +59,7 @@ const ViewActivity = () => {
   };
 
   return (
-    <div className="container mt-4 mb-5 p-4">
+    <div className="container mt-4 mb-5 p-4 bg-gray-50 py-6 px-4 sm:px-6 lg:px-8">
       <p>
         <strong>Member:</strong> {selectedEmail || "No member selected"}
       </p>
@@ -191,7 +191,7 @@ const ViewActivity = () => {
                           <br />
                           <i className="bi bi-envelope-fill me-2 text-secondary"></i>
                           {member.email}
-                          <br />
+                          <br />   
                           <i className="bi bi-telephone-fill me-2 text-secondary"></i>
                           {member.cell_phone}
                           <br />

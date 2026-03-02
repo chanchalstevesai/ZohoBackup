@@ -28,7 +28,7 @@ export const GuardSwiftWorkList = () => {
 
   const toggleRowSelection = (id) => {
     setSelectedRows((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
     );
   };
 
@@ -105,11 +105,11 @@ export const GuardSwiftWorkList = () => {
 
   useEffect(() => {
     fetchShiftWork();
-  }, []);
-
-  useEffect(() => {
-    fetchShiftWork();
   }, [filters]);
+
+  // useEffect(() => {
+  //   fetchShiftWork();
+  // }, [filters]);
 
   const handleFilterChange = (e) => {
     setFilters({ ...filters, [e.target.name]: e.target.value });
@@ -132,25 +132,33 @@ export const GuardSwiftWorkList = () => {
 
   return (
     <div className="container py-4">
-      <div className="d-flex justify-content-between">
-        <h3 className="fw-bold text-dark mb-4">
+      <div className="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3 mb-4">
+        <h3 className="fw-bold text-dark mb-0">
           <i className="bi bi-shield-lock-fill me-2 text-danger"></i>
           Guard Shift Work Entries
         </h3>
-        <div style={{ height: "20px" }}>
+
+        <div className="d-flex flex-column justify-end flex-sm-row gap-2 w-100 w-lg-auto">
           <button
-            className="btn btn-danger me-2"
+            className="btn btn-danger d-flex align-items-center justify-content-center gap-2 py-2"
             disabled={selectedRows.length === 0}
             onClick={handleDeleteClick}
+            style={{ minWidth: selectedRows.length > 0 ? "auto" : "140px" }}
           >
-            Delete Selected
+            <i className="bi bi-trash3"></i>
+            <span className="d-inline">
+              Delete Selected{" "}
+              {selectedRows.length > 0 && `(${selectedRows.length})`}
+            </span>
           </button>
 
           <button
-            className="btn btn-success"
+            className="btn btn-success d-flex align-items-center justify-content-center gap-2 py-2"
             onClick={() => exportToExcel(shiftData)}
+            style={{ minWidth: "140px" }}
           >
-            Export Excel
+            <i className="bi bi-file-earmark-excel"></i>
+            <span className="d-inline">Export Excel</span>
           </button>
         </div>
       </div>

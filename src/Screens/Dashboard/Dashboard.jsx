@@ -55,9 +55,6 @@ export const Dashboard = () => {
       if (selectedState) params.state = selectedState;
       if (state.selectedCity) params.city = state.selectedCity;
 
-      // DEBUG: log the computed params so we can verify the city value is present
-      // Remove these logs after verification.
-      // eslint-disable-next-line no-console
       console.log("fetchUsers params:", params);
 
       actions.setLoading(true);
@@ -544,5 +541,8 @@ export const Dashboard = () => {
     </>
   );
 };
+
+
+
 
 

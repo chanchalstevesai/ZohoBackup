@@ -83,10 +83,10 @@ const CallAction = ({ userId, isAction }) => {
       day % 10 === 1 && day !== 11
         ? "st"
         : day % 10 === 2 && day !== 12
-        ? "nd"
-        : day % 10 === 3 && day !== 13
-        ? "rd"
-        : "th";
+          ? "nd"
+          : day % 10 === 3 && day !== 13
+            ? "rd"
+            : "th";
 
     return `${dayName}, ${day}${suffix} ${month} ${year}, ${hour12}:${minutes} ${ampm} `;
   };
@@ -124,10 +124,10 @@ const CallAction = ({ userId, isAction }) => {
                     n === 1
                       ? "First Attempt"
                       : n === 2
-                      ? "Second Attempt"
-                      : n === 3
-                      ? "Last Attempt"
-                      : `Attempt ${n}`;
+                        ? "Second Attempt"
+                        : n === 3
+                          ? "Last Attempt"
+                          : `Attempt ${n}`;
                   return (
                     <>
                       {label}
@@ -175,7 +175,7 @@ const CallAction = ({ userId, isAction }) => {
                 <small className="text-muted">
                   {formatDateTime(
                     userData.call_actions.reminder_sent_at ||
-                      userData.call_actions.reminder_schedule_at
+                      userData.call_actions.reminder_schedule_at,
                   )}
                 </small>
               </p>
@@ -184,13 +184,13 @@ const CallAction = ({ userId, isAction }) => {
         )}
 
         {!hasAnyAnswer && attempts.length < 3 && isAction == true && (
-          <div className="d-flex flex-nowrap align-items-center gap-1 ms-3 mb-3">
-            <div style={{ width: "85px" }}>
+          <div className="flex flex-wrap items-center gap-2 mb-3 justify-start md:justify-center">
+            {/* Attempt */}
+            <div className="w-[85px]">
               <select
-                className="form-select form-select-sm"
                 value={attempt}
                 onChange={(e) => setAttempt(e.target.value)}
-                style={{ fontSize: "0.75rem", padding: "0.25rem 0.5rem" }}
+                className="w-full text-xs px-2 py-1 border rounded"
               >
                 <option value="">Attempt</option>
                 <option value="First Attempt" disabled={usedAttemptNos.has(1)}>
@@ -205,38 +205,34 @@ const CallAction = ({ userId, isAction }) => {
               </select>
             </div>
 
-            <div style={{ width: "110px" }}>
+            {/* Date Time */}
+            <div className="w-[140px]">
               <input
                 type="datetime-local"
-                className="form-control form-control-sm"
                 value={dateTime}
                 onChange={(e) => setDateTime(e.target.value)}
-                style={{
-                  colorScheme: "light",
-                  fontSize: "0.75rem",
-                  padding: "0.25rem 0.5rem",
-                }}
+                className="w-full text-xs px-2 py-1 border rounded"
               />
             </div>
 
-            <div style={{ width: "75px" }}>
+            {/* Status */}
+            <div className="w-[90px]">
               <select
-                className="form-select form-select-sm"
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                style={{ fontSize: "0.75rem", padding: "0.25rem 0.5rem" }}
+                className="w-full text-xs px-2 py-1 border rounded"
               >
                 <option value="">Status</option>
                 <option value="Answer">Answer</option>
-                <option value="No Answer">No answer</option>
+                <option value="No Answer">No Answer</option>
               </select>
             </div>
 
+            {/* Save Button */}
             <div>
               <button
                 onClick={handleSave}
-                className="btn btn-outline-success btn-sm"
-                style={{ fontSize: "0.75rem", padding: "0.25rem 0.75rem" }}
+                className="text-xs px-3 py-1 border border-green-500 text-green-600 rounded hover:bg-green-500 hover:text-white transition"
               >
                 Save
               </button>

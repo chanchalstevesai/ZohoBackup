@@ -470,7 +470,7 @@ export const ApprovedView = () => {
                             const date = new Date(userData.expiration_date);
                             const month = String(date.getMonth() + 1).padStart(
                               2,
-                              "0"
+                              "0",
                             );
                             const day = String(date.getDate()).padStart(2, "0");
                             const year = String(date.getFullYear()).slice(-2);
@@ -788,19 +788,38 @@ export const ApprovedView = () => {
                     <i className="bi bi-file-earmark-text-fill me-2"></i>Resume
                     Document
                   </div>
-                  <div className="card-body">
-                    <div className="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
-                      <div>
-                        <i className="bi bi-file-earmark-text me-2"></i>
-                        {getFileName(userData?.resume) || "No resume uploaded"}
+
+                  <div className="p-4">
+                    <div
+                      className="p-3 border rounded-lg bg-gray-100 
+                  flex flex-col gap-3 
+                  md:flex-row md:justify-between md:items-center"
+                    >
+                      {/* File Name Section */}
+                      <div className="flex items-center text-sm break-all">
+                        <i className="bi bi-file-earmark-text mr-2"></i>
+                        {/* {getFileName(userData?.resume) || "No resume uploaded"} */}
+                            {getFileName(userData?.resume)
+                            ? getFileName(userData?.resume).length > 10
+                              ? getFileName(userData?.resume).substring(0, 10) +
+                                "..."
+                              : getFileName(userData?.resume)
+                            : "No resume uploaded"}
                       </div>
 
-                      {userData.resume && (
+                      {/* Preview Button */}
+                      {userData?.resume && (
                         <button
-                          className="btn btn-outline-primary btn-sm"
                           onClick={() => handleFilePreview(userData)}
+                          className="self-start md:self-auto
+                   text-sm px-3 py-1.5 
+                   border border-blue-500 text-blue-600 
+                   rounded-md 
+                   hover:bg-blue-500 hover:text-white 
+                   transition"
                         >
-                          <i className="bi bi-eye me-1"></i>Preview
+                          <i className="bi bi-eye mr-1"></i>
+                          Preview
                         </button>
                       )}
                     </div>
@@ -818,7 +837,7 @@ export const ApprovedView = () => {
                   {userData.guard_form_submit_on &&
                   !isNaN(new Date(userData.guard_form_submit_on).getTime())
                     ? new Date(
-                        userData.guard_form_submit_on
+                        userData.guard_form_submit_on,
                       ).toLocaleDateString("US")
                     : "-"}
                 </div>

@@ -41,7 +41,7 @@ export const NavbarComponent = () => {
     if (onClickHandler) {
       onClickHandler();
     }
-    setNavbarExpanded(false); // Close the navbar
+    setNavbarExpanded(false); 
     navigate(path);
   };
 
@@ -238,20 +238,7 @@ export const NavbarComponent = () => {
                   </Nav.Link>
                 )}
                 
-                {role === "admin" && (
-                  <Nav.Link
-                    as={Link}
-                    to="/token-generator"
-                    onClick={() => handleNavClick("/token-generator")}
-                    className={`nav-item mx-2 fw-semibold ${
-                      location.pathname === "/token-generator"
-                        ? "text-primary"
-                        : "text-dark"
-                    }`}
-                  >
-                    <i className="bi bi-shield-lock me-1"></i> Token Generator
-                  </Nav.Link>
-                )}
+      
                 
                 <Nav.Link
                   as={Link}
@@ -295,6 +282,22 @@ export const NavbarComponent = () => {
                   <i className="bi bi-clock-history me-1"></i>Guard Shift
                   Entries
                 </Nav.Link>
+
+                          {role === "admin" && (
+                  <Nav.Link
+                    as={Link}
+                    to="/token-generator"
+                    onClick={() => handleNavClick("/token-generator")}
+                    className={`nav-item mx-2 fw-semibold ${
+                      location.pathname === "/token-generator"
+                        ? "text-primary"
+                        : "text-dark"
+                    }`}
+                  >
+                    <i className="bi bi-shield-lock me-1"></i> Token Generator
+                  </Nav.Link>
+                )}
+
               </div>
             </Nav>
 
