@@ -216,42 +216,47 @@ export const RecordTouchView = () => {
     setShowModal(true);
   };
 
-  const handleConfirmApprove = async (id) => {
-    setIsApproving(true);
-    try {
-      const res = await dispatch(
-        ApprovedSubmitApi({
-          status: "approved",
-          id,
-          date: new Date()?.toISOString(),
-        }),
-      ).unwrap();
-      if (res.msg === "Data inserted in Zoho CRM with file(s)") {
-        setApproved(true);
-        toast.success(
-          "User approved successfully! Please upload the badge ID.",
-        );
-        dispatch(GetuserList());
-      } else {
-        setApproved(true);
-        toast.info(res.msg || "Approval process returned a notice.");
-      }
-    } catch (error) {
-      console.error("Approval failed:", error);
-      const errorMessage = error?.details
-        ? "Zoho Access token Expired"
-        : "An error occurred during approval.";
-      toast.error(errorMessage);
-      handleCloseModal();
-    } finally {
-      setIsApproving(false);
+
+const handleConfirmApprove = async (id) => {
+  setIsApproving(true);
+  try {
+    const res = await dispatch(
+      ApprovedSubmitApi({
+        status: "approved",
+        id,
+        date: new Date()?.toISOString(),
+      }),
+    ).unwrap();
+    
+    // Close the modal first
+    handleCloseModal();
+    
+    if (res.msg === "Data inserted in Zoho CRM with file(s)") {
+      toast.success("User approved successfully!");
+      dispatch(GetuserList());
+    } else {
+      toast.info(res.msg || "Approval process returned a notice.");
     }
-  };
+    
+    // Redirect to ApprovedList page
+    navigate("/ApprovedList");
+    
+  } catch (error) {
+    console.error("Approval failed:", error);
+    const errorMessage = error?.details
+      ? "Zoho Access token Expired"
+      : "An error occurred during approval.";
+    toast.error(errorMessage);
+    handleCloseModal();
+  } finally {
+    setIsApproving(false);
+  }
+};
 
   const handleCloseModal = () => {
-    setShowModal(false);
-    setApproved(false);
-  };
+  setShowModal(false);
+  setApproved(false); // Reset approved state
+};
 
   const handleDecline = async (id) => {
     setDeclined(true);

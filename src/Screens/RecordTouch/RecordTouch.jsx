@@ -27,7 +27,7 @@ export const RecordTouch = () => {
   const [selectedCountry, setSelectedCountry] = useState("");
   const [selectedState, setSelectedState] = useState("");
   const [selectedCity, setSelectedCity] = useState("");
-
+  const [deletingId, setDeletingId] = useState(null);
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
@@ -78,7 +78,7 @@ export const RecordTouch = () => {
         status: "record touched",
         country: selectedCountry || "",
         state: selectedState || "",
-      })
+      }),
     )
       .unwrap()
       .then((res) => {
@@ -127,7 +127,7 @@ export const RecordTouch = () => {
         setPage((prev) => prev + 1);
       }
     }, 300),
-    [loading, hasMore]
+    [loading, hasMore],
   );
 
   useEffect(() => {
@@ -142,12 +142,21 @@ export const RecordTouch = () => {
 
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this user?")) {
+      setDeletingId(id);
+
       try {
         await dispatch(DeleteUserApi(id)).unwrap();
-        setPage(1);
-        fetchUsers(1, true);
+
+        setUsers((prevUsers) => prevUsers.filter((user) => user.id !== id));
+        setTotal((prevTotal) => prevTotal - 1);
+        setTimeout(() => {
+          setPage(1);
+          fetchUsers(1, true);
+        }, 300);
       } catch (err) {
         console.error("Delete failed:", err);
+      } finally {
+        setDeletingId(null);
       }
     }
   };
@@ -156,7 +165,7 @@ export const RecordTouch = () => {
     debounce((value) => {
       setSearch(value);
     }, 500),
-    []
+    [],
   );
 
   const renderContent = () => {
@@ -196,7 +205,11 @@ export const RecordTouch = () => {
       <>
         <div className={`row ${isAnimated ? "visible" : ""}`}>
           {users.map((user) => (
-            <div className="col-lg-4 col-md-6 mb-4" key={user.id}>
+            <div
+              className="col-lg-4 col-md-6 mb-4"
+              key={user.id}
+              id={`user-card-${user.id}`}
+            >
               <div
                 className="card approved_card card-hover shadow-sm h-100 border-0"
                 style={{ borderRadius: "15px", cursor: "pointer" }}
@@ -230,8 +243,16 @@ export const RecordTouch = () => {
                           e.stopPropagation();
                           handleDelete(user.id);
                         }}
+                        disabled={deletingId === user.id}
                       >
-                        <i className="bi bi-trash"></i>
+                        {deletingId === user.id ? ( // ← ADD THIS CONDITION
+                          <>
+                            <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            Deleting...
+                          </>
+                        ) : (
+                          <i className="bi bi-trash"></i>
+                        )}
                       </button>
                     </div>
                     <h5 className="card-title fw-bold mb-1">
@@ -239,9 +260,7 @@ export const RecordTouch = () => {
                     </h5>
                     <p className="card-text small mt-2 mb-0 text-dark">
                       <i className="bi bi-building me-2 text-success"></i>
-                      <span className="text-success fw-bold">
-                        {user.city}
-                      </span>
+                      <span className="text-success fw-bold">{user.city}</span>
                       <br />
                       <i className="bi bi-geo-alt-fill me-2 text-success"></i>
                       <span className="text-success fw-bold">

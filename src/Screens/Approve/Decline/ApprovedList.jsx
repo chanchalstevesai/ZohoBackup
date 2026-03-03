@@ -28,6 +28,7 @@ export const ApprovedListComponent = () => {
   const [localList, setLocalList] = useState([]);
 
   const [search, setSearch] = useState("");
+    const [deletingId, setDeletingId] = useState(null);
 
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
@@ -131,11 +132,20 @@ export const ApprovedListComponent = () => {
 
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this user?")) {
+      setDeletingId(id);
       try {
         await dispatch(DeleteUserApi(id)).unwrap();
-        setPage(1);
+        // setPage(1);
+     setLocalList(prevList => prevList.filter(user => user.id !== id));
+      setTotal(prevTotal => prevTotal - 1);
+      setTimeout(() => {
+        setPage(1); 
+
+      }, 300);
       } catch (err) {
         console.error("Delete failed:", err);
+      }finally {
+        setDeletingId(null);
       }
     }
   };
@@ -244,6 +254,7 @@ export const ApprovedListComponent = () => {
                   />
 
                   <div className="ms-3 flex-grow-1">
+                 
                     <div className="d-flex justify-content-end mt-2">
                       <button
                         className="btn btn-sm btn-outline-danger"
@@ -252,8 +263,16 @@ export const ApprovedListComponent = () => {
                           e.stopPropagation();
                           handleDelete(user.id);
                         }}
+                        disabled={deletingId === user.id} // Disable button while deleting
                       >
-                        <i className="bi bi-trash"></i>
+                        {deletingId === user.id ? (
+                          <>
+                            <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            Deleting...
+                          </>
+                        ) : (
+                          <i className="bi bi-trash"></i>
+                        )}
                       </button>
                     </div>
 

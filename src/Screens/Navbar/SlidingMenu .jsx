@@ -41,12 +41,12 @@ export const SlidingMenu = () => {
       icon: "bi bi-people-fill",
     },
 
-      {
+    {
       to: "/auto-assignment",
       label: "Auto Assignment",
       icon: "bi bi-arrow-repeat me-1",
     },
-      {
+    {
       to: "/token-generator",
       label: "Token Generator",
       icon: "bi bi-shield-lock",
@@ -61,15 +61,16 @@ export const SlidingMenu = () => {
         { to: "/guard-swift-work-list", label: "Entries" },
       ],
     },
-      
   ];
 
   const filteredMenuItems =
     role === "member"
       ? menuItems.filter(
-        (item) =>
-          item.label === "Reset Password" || item.label === "Guard Shift Work"|| item.label === "Auto Assignment"
-      )
+          (item) =>
+            item.label === "Reset Password" ||
+            item.label === "Guard Shift Work" ||
+            item.label === "Auto Assignment",
+        )
       : menuItems;
   //console.log(filteredMenuItems, "filteredMenuItems");
 
@@ -107,6 +108,13 @@ export const SlidingMenu = () => {
           zIndex: 1000,
         }}
       >
+        {role && (
+          <div className="mb-2 px-4 py-2 bg-[#198754] text-white rounded-full text-sm font-semibold inline-flex items-center gap-2 shadow-md">
+            <i className="bi bi-person-circle"></i>
+            <span className="capitalize">{role}</span>
+          </div>
+        )}
+
         <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
           {filteredMenuItems.map((item, index) => (
             <li

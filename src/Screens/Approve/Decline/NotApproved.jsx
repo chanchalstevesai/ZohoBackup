@@ -26,7 +26,7 @@ export const NotApprovedListComponent = () => {
   const [Total, setTotal] = useState("");
 
   const [search, setSearch] = useState("");
-
+  const [deletingId, setDeletingId] = useState(null);
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
@@ -110,7 +110,7 @@ export const NotApprovedListComponent = () => {
       setHasMore(true);
       setSearch(value);
     }, 500),
-    []
+    [],
   );
 
   const handleScroll = useCallback(
@@ -124,7 +124,7 @@ export const NotApprovedListComponent = () => {
         setPage((prev) => prev + 1);
       }
     }, 300),
-    [loading, hasMore]
+    [loading, hasMore],
   );
 
   useEffect(() => {
@@ -134,12 +134,20 @@ export const NotApprovedListComponent = () => {
 
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this user?")) {
+      setDeletingId(id);
       try {
         await dispatch(DeleteUserApi(id)).unwrap();
-        setPage(1);
-        fetchUsers(1, true);
+
+        setUsers((prevUsers) => prevUsers.filter((user) => user.id !== id));
+        setTotal((prevTotal) => prevTotal - 1);
+        setTimeout(() => {
+          setPage(1);
+          fetchUsers(1, true);
+        }, 300);
       } catch (err) {
         console.error("Delete failed:", err);
+      } finally {
+        setDeletingId(null);
       }
     }
   };
@@ -209,8 +217,16 @@ export const NotApprovedListComponent = () => {
                           e.stopPropagation();
                           handleDelete(user.id);
                         }}
+                         disabled={deletingId === user.id}
                       >
-                        <i className="bi bi-trash"></i>
+                           {deletingId === user.id ? ( // ← ADD THIS CONDITION
+                          <>
+                            <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            Deleting...
+                          </>
+                        ) : (
+                          <i className="bi bi-trash"></i>
+                        )}
                       </button>
                     </div>
                     <h5 className="card-title fw-bold mb-1">
@@ -218,9 +234,7 @@ export const NotApprovedListComponent = () => {
                     </h5>
                     <p className="card-text small mt-2 mb-0 text-dark">
                       <i className="bi bi-building me-2 text-success"></i>
-                      <span className="text-success fw-bold">
-                        {user.city}
-                      </span>
+                      <span className="text-success fw-bold">{user.city}</span>
                       <br />
                       <i className="bi bi-geo-alt-fill me-2 text-success"></i>
                       <span className="text-success fw-bold">

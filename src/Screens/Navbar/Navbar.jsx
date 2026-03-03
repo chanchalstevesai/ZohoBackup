@@ -1,88 +1,163 @@
-
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { Navbar, Nav, Container, Button } from "react-bootstrap";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import logo from "../../../Images/logo.png";
 import { useDispatch } from "react-redux";
-import { ApprovedList } from "../../Networking/APIs/ApprovedApi";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { guardPriceList } from "../../Networking/APIs/GuardPriceApi";
+import logo from "../../../Images/logo.png";
 import { SlidingMenu } from "./SlidingMenu ";
 
 export const NavbarComponent = () => {
   const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
-  const [navbarExpanded, setNavbarExpanded] = useState(false); // Add this state
-  const menuRef = useRef(null);
+  const [navbarExpanded, setNavbarExpanded] = useState(false);
   const [role, setRole] = useState("");
 
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  useEffect(() => {
     const userRole = localStorage.getItem("role");
-    if (userRole) {
-      setRole(userRole);
-    }
+    if (userRole) setRole(userRole);
   }, []);
 
-  // Function to handle navigation and close navbar
-  const handleNavClick = (path, onClickHandler) => {
-    if (onClickHandler) {
-      onClickHandler();
-    }
-    setNavbarExpanded(false); 
-    navigate(path);
-  };
+  // Navigation handler
+  const handleNavClick = useCallback(
+    (path) => {
+      setNavbarExpanded(false);
+      navigate(path);
+    },
+    [navigate],
+  );
 
-  const handleApprovelist = () => {
-    /* no-op */
-  };
-
-  const handleRecordTouchlist = () => {
-    /* no-op */
-  };
-
-  const handleGuardPricelist = () => {
-    // dispatch(guardPriceList());
-  };
-
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     toast.dismiss();
     toast.error("Logged Out...");
     localStorage.removeItem("token");
-    setNavbarExpanded(false); // Close navbar on logout
+    setNavbarExpanded(false);
     setTimeout(() => {
       navigate("/login");
-      setTimeout(() => {
-        window.location.reload();
-      }, 100);
+      setTimeout(() => window.location.reload(), 100);
     }, 1000);
-  };
+  }, [navigate]);
+
+
+  const navItems = useMemo(() => {
+    const items = [
+      {
+        path: "/dashboard",
+        label: "Home",
+        icon: "bi-house-door-fill",
+        color: "text-primary",
+        show: true,
+      },
+      {
+        path: "/RecordTouch",
+        label: "Record Touch",
+        icon: "bi-record-circle-fill",
+        color: "text-success",
+        show: true,
+      },
+      {
+        path: "/ApprovedList",
+        label: "Approved",
+        icon: "bi-check-circle-fill",
+        color: "text-success",
+        show: true,
+      },
+      {
+        path: "/NotApprovelist",
+        label: "Disqualified",
+        icon: "bi-x-circle-fill",
+        color: "text-danger",
+        show: true,
+      },
+      {
+        path: "/Punch",
+        label: "Punch Time",
+        icon: "bi-clock-fill",
+        color: "text-danger",
+        show: role === "member",
+      },
+      {
+        path: "/GuardPriceList",
+        label: "Guard Price",
+        icon: "bi-shield-lock-fill",
+        color: "text-primary",
+        show: role === "admin",
+      },
+    ];
+    return items.filter((item) => item.show);
+  }, [role]);
+
+  // Mobile menu items
+  const mobileItems = useMemo(() => {
+    const items = [
+      {
+        path: "/signup",
+        label: "Add Member",
+        icon: "bi-person-plus-fill",
+        show: role === "admin",
+      },
+      {
+        path: "/Reset_password",
+        label: "Reset Password",
+        icon: "bi-key-fill",
+        show: true,
+      },
+      {
+        path: "/member-activity",
+        label: "Member Activity",
+        icon: "bi-people-fill",
+        show: role === "admin",
+      },
+      {
+        path: "/Member-Time",
+        label: "Member Time",
+        icon: "bi-people-fill",
+        show: role === "admin",
+      },
+      {
+        path: "/auto-assignment",
+        label: "Auto Assignment",
+        icon: "bi-arrow-repeat",
+        show: true,
+      },
+      {
+        path: "/guard-shift-work",
+        label: "Guard Shift Form",
+        icon: "bi-clock-history",
+        show: true,
+      },
+      {
+        path: "/guard-swift-work-list",
+        label: "Guard Shift Entries",
+        icon: "bi-clock-history",
+        show: true,
+      },
+      {
+        path: "/token-generator",
+        label: "Token Generator",
+        icon: "bi-shield-lock",
+        show: role === "admin",
+      },
+    ];
+    return items.filter((item) => item.show);
+  }, [role]);
 
   return (
     <>
       <ToastContainer position="top-right" autoClose={3000} />
-      <Navbar 
-        expand="lg" 
-        bg="light" 
-        sticky="top" 
+      <Navbar
+        expand="lg"
+        bg="light"
+        sticky="top"
         className="shadow-sm py-2"
-        expanded={navbarExpanded} // Control expanded state
-        onToggle={setNavbarExpanded} // Update state when toggled
+        expanded={navbarExpanded}
+        onToggle={setNavbarExpanded}
       >
         <Container>
-          <SlidingMenu />
+          <div className="d-flex align-items-center gap-2">
+            <SlidingMenu />
+          </div>
 
           <Navbar.Brand className="d-flex align-items-center">
             <img
@@ -94,220 +169,66 @@ export const NavbarComponent = () => {
           </Navbar.Brand>
 
           <Navbar.Toggle aria-controls="main-navbar-nav" />
+
           <Navbar.Collapse
             id="main-navbar-nav"
             className="justify-content-between"
           >
-            <Nav className="mx-auto text-center">
-              <Nav.Link
-                as={Link}
-                to="/dashboard"
-                onClick={() => handleNavClick("/dashboard")}
-                className={`nav-item mx-2 fw-semibold ${
-                  location.pathname === "/dashboard"
-                    ? "text-primary"
-                    : "text-dark"
-                }`}
-              >
-                <i className="bi bi-house-door-fill me-1"></i> Home
-              </Nav.Link>
-
-              <Nav.Link
-                as={Link}
-                to="/RecordTouch"
-                onClick={() => handleNavClick("/RecordTouch", handleRecordTouchlist)}
-                className={`nav-item mx-2 fw-semibold ${
-                  location.pathname === "/RecordTouch"
-                    ? "text-success"
-                    : "text-dark"
-                }`}
-              >
-                <i className="bi bi-record-circle-fill me-1"></i> Record Touch
-              </Nav.Link>
-
-              <Nav.Link
-                as={Link}
-                to="/ApprovedList"
-                onClick={() => handleNavClick("/ApprovedList", handleApprovelist)}
-                className={`nav-item mx-2 fw-semibold ${
-                  location.pathname === "/ApprovedList"
-                    ? "text-success"
-                    : "text-dark"
-                }`}
-              >
-                <i className="bi bi-check-circle-fill me-1"></i> Approved
-              </Nav.Link>
-
-              <Nav.Link
-                as={Link}
-                to="/NotApprovelist"
-                onClick={() => handleNavClick("/NotApprovelist")}
-                className={`nav-item mx-2 fw-semibold ${
-                  location.pathname === "/NotApprovelist"
-                    ? "text-danger"
-                    : "text-dark"
-                }`}
-              >
-                <i className="bi bi-x-circle-fill me-1"></i> Disqualified
-              </Nav.Link>
+            <Nav className="mx-auto text-center w-100">
               
-              {role === "member" && (
-                <Nav.Link
-                  as={Link}
-                  to="/Punch"
-                  onClick={() => handleNavClick("/Punch")}
-                  className={`nav-item mx-2 fw-semibold ${
-                    location.pathname === "/Punch" ? "text-danger" : "text-dark"
-                  }`}
-                >
-                  <i className="bi bi-clock-fill me-1"></i> Punch Time
-                </Nav.Link>
+              {role && (
+                <div className="d-block d-lg-none text-center">
+                  <div className="mb-2 px-4 py-2 bg-[#198754] text-white rounded-full text-sm font-semibold inline-flex items-center gap-2 shadow-md">
+                    <i className="bi bi-person-circle"></i>
+                    <span className="capitalize">{role}</span>
+                  </div>
+                </div>
               )}
 
-              {role === "admin" && (
+              {navItems.map((item) => (
                 <Nav.Link
+                  key={item.path}
                   as={Link}
-                  to="/GuardPriceList"
-                  onClick={() => handleNavClick("/GuardPriceList", handleGuardPricelist)}
+                  to={item.path}
+                  onClick={() => handleNavClick(item.path)}
                   className={`nav-item mx-2 fw-semibold ${
-                    location.pathname === "/GuardPriceList"
-                      ? "text-primary"
-                      : "text-dark"
+                    location.pathname === item.path ? item.color : "text-dark"
                   }`}
                 >
-                  <i className="bi bi-shield-lock-fill me-1"></i> Guard Price
+                  <i className={`bi ${item.icon} me-1`}></i> {item.label}
                 </Nav.Link>
-              )}
+              ))}
 
+              {/* Mobile Menu Items */}
               <div className="d-block d-lg-none">
-                {role === "admin" && (
+                {mobileItems.map((item) => (
                   <Nav.Link
+                    key={item.path}
                     as={Link}
-                    to="/signup"
-                    onClick={() => handleNavClick("/signup")}
+                    to={item.path}
+                    onClick={() => handleNavClick(item.path)}
                     className={`nav-item mx-2 fw-semibold ${
-                      location.pathname === "/signup"
+                      location.pathname === item.path
                         ? "text-primary"
                         : "text-dark"
                     }`}
                   >
-                    <i className="bi bi-person-plus-fill me-1"></i> Add Member
+                    <i className={`bi ${item.icon} me-1`}></i> {item.label}
                   </Nav.Link>
-                )}
-                
-                <Nav.Link
-                  as={Link}
-                  to="/Reset_password"
-                  onClick={() => handleNavClick("/Reset_password")}
-                  className={`nav-item mx-2 fw-semibold ${
-                    location.pathname === "/Reset_password"
-                      ? "text-primary"
-                      : "text-dark"
-                  }`}
-                >
-                  <i className="bi bi-key-fill me-1"></i> Reset Password
-                </Nav.Link>
-                
-                {role === "admin" && (
-                  <Nav.Link
-                    as={Link}
-                    to="/member-activity"
-                    onClick={() => handleNavClick("/member-activity")}
-                    className={`nav-item mx-2 fw-semibold ${
-                      location.pathname === "/member-activity"
-                        ? "text-primary"
-                        : "text-dark"
-                    }`}
-                  >
-                    <i className="bi bi-people-fill me-1"></i> Member Activity
-                  </Nav.Link>
-                )}
-                
-                {role === "admin" && (
-                  <Nav.Link
-                    as={Link}
-                    to="/Member-Time"
-                    onClick={() => handleNavClick("/Member-Time")}
-                    className={`nav-item mx-2 fw-semibold ${
-                      location.pathname === "/Member-Time"
-                        ? "text-primary"
-                        : "text-dark"
-                    }`}
-                  >
-                    <i className="bi bi-people-fill me-1"></i> Member Time
-                  </Nav.Link>
-                )}
-                
-      
-                
-                <Nav.Link
-                  as={Link}
-                  to="/auto-assignment"
-                  onClick={() => handleNavClick("/auto-assignment")}
-                  className={`nav-item mx-2 fw-semibold ${
-                    location.pathname === "/auto-assignment"
-                      ? "text-primary"
-                      : "text-dark"
-                  }`}
-                >
-                  {/* <i className="bi bi-shield-lock me-1"></i> Auto Assignment */}
-          
-                  <i className="bi bi-arrow-repeat me-1"></i> Auto Assignment
-
-                </Nav.Link>
-
-                <Nav.Link
-                  as={Link}
-                  to="/guard-shift-work"
-                  onClick={() => handleNavClick("/guard-shift-work")}
-                  className={`nav-item mx-2 fw-semibold ${
-                    location.pathname === "/guard-shift-work"
-                      ? "text-primary"
-                      : "text-dark"
-                  }`}
-                >
-                  <i className="bi bi-clock-history me-1"></i>Guard Shift Form
-                </Nav.Link>
-
-                <Nav.Link
-                  as={Link}
-                  to="/guard-swift-work-list"
-                  onClick={() => handleNavClick("/guard-swift-work-list")}
-                  className={`nav-item mx-2 fw-semibold ${
-                    location.pathname === "/guard-swift-work-list"
-                      ? "text-primary"
-                      : "text-dark"
-                  }`}
-                >
-                  <i className="bi bi-clock-history me-1"></i>Guard Shift
-                  Entries
-                </Nav.Link>
-
-                          {role === "admin" && (
-                  <Nav.Link
-                    as={Link}
-                    to="/token-generator"
-                    onClick={() => handleNavClick("/token-generator")}
-                    className={`nav-item mx-2 fw-semibold ${
-                      location.pathname === "/token-generator"
-                        ? "text-primary"
-                        : "text-dark"
-                    }`}
-                  >
-                    <i className="bi bi-shield-lock me-1"></i> Token Generator
-                  </Nav.Link>
-                )}
-
+                ))}
               </div>
             </Nav>
 
-            <Nav className="text-end">
+        
+            <Nav className="ms-auto d-flex align-items-center">
               <Button
                 variant="outline-danger"
-                className="fw-semibold rounded-pill px-3 py-1"
+                className="fw-semibold rounded-pill px-3 py-1 d-flex align-items-center"
                 onClick={handleLogout}
+                size="sm"
               >
-                <i className="bi bi-box-arrow-right me-1"></i> Logout
+                <i className="bi bi-box-arrow-right me-1"></i>
+                <span>Logout</span>
               </Button>
             </Nav>
           </Navbar.Collapse>
