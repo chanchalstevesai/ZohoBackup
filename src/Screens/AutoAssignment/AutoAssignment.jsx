@@ -7,6 +7,8 @@ import { toast } from "react-toastify";
 import { prengibackendtoken } from "../../Networking/APIs/NWconfig";
 import { getAllInvoiceList } from "../../Networking/APIs/NWconfig";
 import { stopGuardAutomation } from "../../Networking/APIs/NWconfig";
+import ActivityHistoryModal from "./ActivityHistoryModal";
+import { fetchInvoiceHistory } from "../../Networking/APIs/historyApi";
 
 const AutoAssignment = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -17,6 +19,10 @@ const AutoAssignment = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const itemsPerPage = 10;
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [selectedInvoice, setSelectedInvoice] = useState(null);
+  const [historyData, setHistoryData] = useState({}); 
+  const [error, setError] = useState(null);
 
   const getUniqueStatuses = () => {
     const statuses = invoiceData
@@ -25,7 +31,6 @@ const AutoAssignment = () => {
     return ["ALL", ...new Set(statuses)];
   };
 
-  // Fetch invoices from API
   const fetchInvoices = async () => {
     setLoading(true);
     try {
@@ -169,6 +174,35 @@ const AutoAssignment = () => {
     currentPage * itemsPerPage,
   );
 
+  const handleViewHistory = async (invoice) => {
+    console.log("Fetching history for invoice:", invoice.invoice_no);
+    setSelectedInvoice(invoice);
+    setShowHistoryModal(true);
+    setLoading(true);
+    setError(null);
+
+    try {
+      // Fetch data from API
+      const data = await fetchInvoiceHistory(invoice.invoice_no);
+      console.log("dcsdcsd",data)
+      setHistoryData(data);
+    } catch (err) {
+      console.error("Failed to fetch history:", err);
+      setError("Failed to load history");
+      setHistoryData({});
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+  const handleCloseHistoryModal = () => {
+    setShowHistoryModal(false);
+    setSelectedInvoice(null);
+    setHistoryData({});
+    setError(null);
+  };
+
   return (
     <div
       className="p-2 p-sm-3 p-md-5 d-flex justify-content-center"
@@ -255,6 +289,7 @@ const AutoAssignment = () => {
             </div>
           ) : (
             <>
+      
               <div className="table-responsive" style={{ borderRadius: "8px" }}>
                 <table
                   className="table table-bordered table-striped mb-0"
@@ -262,11 +297,12 @@ const AutoAssignment = () => {
                 >
                   <thead className="hidden md:table-header-group table-dark">
                     <tr>
-                      <th style={{ width: "15%" }}>Invoice Number</th>
-                      <th style={{ width: "25%" }}>Status</th>
-                      <th style={{ width: "18%" }}>Created Date</th>
-                        <th style={{ width: "27%" }}>Error</th>
-                      <th style={{ width: "15%" }}>Action</th>
+                      <th style={{ width: "13%" }}>Invoice Number</th>
+                      <th style={{ width: "20%" }}>Status</th>
+                      <th style={{ width: "15%" }}>Created Date</th>
+                      <th style={{ width: "25%" }}>Error</th>
+                      <th style={{ width: "12%" }}>Action</th>
+                      <th style={{ width: "15%" }}>View History</th>
                     
                     </tr>
                   </thead>
@@ -289,6 +325,8 @@ const AutoAssignment = () => {
                               wordBreak: "break-word",
                               maxWidth: "100%",
                               padding: "4px 8px",
+                              fontSize: "10px",
+                              textAlign: "left",
                             }}
                           >
                             {invoice.status || "N/A"}
@@ -297,7 +335,6 @@ const AutoAssignment = () => {
                         <td className="d-none d-md-table-cell">
                           {formatDate(invoice.created_at)}
                         </td>
-                  
                         <td className="d-none d-md-table-cell">
                           {invoice.error_message ? (
                             <span
@@ -321,7 +358,7 @@ const AutoAssignment = () => {
                             "-"
                           )}
                         </td>
-                              <td className="d-none d-md-table-cell">
+                        <td className="d-none d-md-table-cell">
                           <div className="d-flex gap-2">
                             {invoice.status &&
                               invoice.status.toUpperCase() === "RUNNING" && (
@@ -346,7 +383,41 @@ const AutoAssignment = () => {
                           </div>
                         </td>
 
-                        <td className="d-md-none p-2" colSpan="5">
+                        {/* New View History column for desktop */}
+                        <td className="d-none d-md-table-cell">
+                          <button
+                            className="btn btn-sm"
+                            onClick={() => handleViewHistory(invoice)}
+                            style={{
+                              background:
+                                "linear-gradient(135deg, #D4A52E 0%, #b88d25 100%)",
+                              border: "none",
+                              color: "white",
+                              fontWeight: 600,
+                              borderRadius: "6px",
+                              padding: "4px 12px",
+                              fontSize: "0.875rem",
+                              transition: "all 0.3s",
+                              boxShadow: "0 2px 4px rgba(212, 165, 46, 0.3)",
+                            }}
+                            onMouseOver={(e) => {
+                              e.target.style.background =
+                                "linear-gradient(135deg, #b88d25 0%, #9e761f 100%)";
+                              e.target.style.transform = "scale(1.02)";
+                            }}
+                            onMouseOut={(e) => {
+                              e.target.style.background =
+                                "linear-gradient(135deg, #D4A52E 0%, #b88d25 100%)";
+                              e.target.style.transform = "scale(1)";
+                            }}
+                          >
+                            View
+                          </button>
+                        </td>
+
+                        <td className="d-md-none p-2" colSpan="6">
+                          
+                          {/* Updated colSpan from 5 to 6 */}
                           <div
                             className="mobile-card p-2"
                             style={{
@@ -398,11 +469,11 @@ const AutoAssignment = () => {
                               )}
                             </div>
 
-                            {invoice.status &&
-                              invoice.status.toUpperCase() === "RUNNING" && (
-                                <div className="d-flex justify-content-end mt-2">
+                            <div className="d-flex gap-2 mt-2">
+                              {invoice.status &&
+                                invoice.status.toUpperCase() === "RUNNING" && (
                                   <button
-                                    className="btn btn-outline-danger btn-sm w-100"
+                                    className="btn btn-outline-danger btn-sm flex-grow-1"
                                     onClick={() =>
                                       handleStopAssignment(invoice.invoice_no)
                                     }
@@ -419,8 +490,30 @@ const AutoAssignment = () => {
                                     <FaStop size={12} />
                                     Stop
                                   </button>
-                                </div>
-                              )}
+                                )}
+
+                              {/* New View History button for mobile */}
+                              <button
+                                className="btn btn-sm flex-grow-1"
+                                onClick={() => handleViewHistory(invoice)}
+                                style={{
+                                  background:
+                                    "linear-gradient(135deg, #D4A52E 0%, #b88d25 100%)",
+                                  border: "none",
+                                  color: "white",
+                                  fontWeight: 600,
+                                  borderRadius: "6px",
+                                  padding: "0.4rem",
+                                  fontSize: "0.9rem",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  gap: "6px",
+                                }}
+                              >
+                                View
+                              </button>
+                            </div>
                           </div>
                         </td>
                       </tr>
@@ -428,6 +521,16 @@ const AutoAssignment = () => {
                   </tbody>
                 </table>
               </div>
+
+              {/* Modal */}
+              <ActivityHistoryModal
+                show={showHistoryModal}
+                onHide={handleCloseHistoryModal}
+                invoiceData={selectedInvoice}
+                historyData={historyData}
+                loading={loading}
+                error={error}
+              />
 
               {filteredData.length === 0 &&
                 !loading &&
