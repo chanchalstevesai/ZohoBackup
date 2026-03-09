@@ -1,6 +1,6 @@
 import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import Loader from "../../../Component/Loader";
 import {
   GetuserDetail,
@@ -10,11 +10,12 @@ import CallAction from "../../UserDetail/CallAction";
 import { toast } from "react-toastify";
 import { useParams } from "react-router-dom";
 import { ApprovedSubmitApi } from "../../../Networking/APIs/ApprovedApi";
+import { IoArrowBack } from "react-icons/io5";
 
 export const NotApprovedView = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
-
+const navigate= useNavigate();
   const { userData } = useSelector((state) => state.userListSlice);
   const [showModal, setShowModal] = useState(false);
   const [approved, setApproved] = useState(false);
@@ -222,6 +223,13 @@ export const NotApprovedView = () => {
         padding: "20px",
       }}
     >
+                <button
+            onClick={() => navigate(-1)}
+            className="btn btn-link p-0 text-black text-decoration-none d-flex align-items-center justify-content-center"
+            style={{ width: "32px", height: "32px" }}
+          >
+            <IoArrowBack size={20} />
+          </button>
       <div
         className="col-12 col-lg-8 mx-2 card shadow position-relative"
         style={{ borderRadius: "12px" }}

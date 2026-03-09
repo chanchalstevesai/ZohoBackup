@@ -172,47 +172,155 @@ const QuotationForm1 = () => {
     }
   };
 
-  // Helper: request presigned URL from backend and PUT file to S3
-  const presignAndUpload = async (file, documentKey, folderName = "") => {
-    if (!file) throw new Error("No file provided");
+//   const presignAndUpload = async (file, documentKey, folderName = "") => {
+//   if (!file) throw new Error("No file provided");
 
-    try {
-      setUploadingStatus((prev) => ({ ...prev, [documentKey]: true }));
+//   try {
+//     setUploadingStatus((prev) => ({ ...prev, [documentKey]: true }));
 
-      const body = {
-        guard_email: formData.email || "",
-        filename: file.name,
-        folder_name: folderName || "",
-      };
+//     const body = {
+//       guard_email: formData.email || "",
+//       filename: file.name,
+//       folder_name: folderName || "",
+//     };
+//     // Get presigned URL
+//     const res = await fetch(`${BaseURl}/${UploadDocs}`, {
+//       method: "POST",
+//       headers: {
+//         "Content-Type": "application/json",
+//       },
+//       body: JSON.stringify(body),
+//     });
 
-      const res = await fetch(`${BaseURl}/${UploadDocs}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(body),
-      });
+//     if (!res.ok) {
+//       const err = await res.json().catch(() => null);
+//       throw new Error(err?.error || "Failed to get presign URL");
+//     }
 
-      if (!res.ok) {
-        const err = await res.json().catch(() => null);
-        throw new Error(err?.error || "Failed to get presign URL");
-      }
+//     const { upload_url: uploadUrl, s3_url: s3Url } = await res.json();
 
-      const { upload_url: uploadUrl, s3_url: s3Url } = await res.json();
+//     //  Upload to S3 with retry
+//     const uploadWithRetry = async (retries = 3) => {
+//       try {
+//         const putRes = await fetch(uploadUrl, {
+//           method: "PUT",
+//           body: file,
+//           headers: {
+//             "Content-Type": file.type || "application/octet-stream",
+//           },
+//         });
 
-      // PUT directly to S3
-      const putRes = await fetch(uploadUrl, {
-        method: "PUT",
-        body: file,
-      });
+//         if (!putRes.ok) throw new Error("Upload to S3 failed");
+//       } catch (err) {
+//         if (retries > 0) {
+//           console.log("Retrying upload...");
+//           return uploadWithRetry(retries - 1);
+//         }
+//         throw err;
+//       }
+//     };
+//     await uploadWithRetry();
+//     return s3Url;
+//   } catch (error) {
+//     console.error("Upload error:", error);
+//     throw error;
+//   } finally {
+//     setUploadingStatus((prev) => ({ ...prev, [documentKey]: false }));
+//   }
+// };
 
-      if (!putRes.ok) throw new Error("Upload to S3 failed");
+const presignAndUpload = async (file, documentKey, folderName = "") => {
+  if (!file) throw new Error("No file provided");
 
-      return s3Url;
-    } finally {
-      setUploadingStatus((prev) => ({ ...prev, [documentKey]: false }));
+  try {
+    setUploadingStatus((prev) => ({ ...prev, [documentKey]: true }));
+
+    const body = {
+      guard_email: formData.email || "",
+      filename: file.name,
+      folder_name: folderName || "",
+    };
+
+    const res = await fetch(`${BaseURl}/${UploadDocs}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => null);
+      throw new Error(err?.error || "Failed to get presign URL");
     }
-  };
+
+    const { upload_url: uploadUrl, s3_url: s3Url } = await res.json();
+
+    // Upload with retry using XMLHttpRequest for better control
+    const uploadWithRetry = async (retries = 3) => {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        
+        // Track progress
+        xhr.upload.addEventListener('progress', (event) => {
+          if (event.lengthComputable) {
+            const percentComplete = Math.round((event.loaded / event.total) * 100);
+            // You can update a progress state here if needed
+            // setUploadProgress(prev => ({ ...prev, [documentKey]: percentComplete }));
+          }
+        });
+
+        xhr.addEventListener('load', () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve();
+          } else {
+            reject(new Error(`Network error ${xhr.status}`));
+          }
+        });
+
+        xhr.addEventListener('error', () => {
+          reject(new Error('Network error'));
+        });
+
+        xhr.addEventListener('timeout', () => {
+          reject(new Error('Timeout'));
+        });
+
+        xhr.open('PUT', uploadUrl);
+        xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+        xhr.timeout = 300000; // 5 minutes
+
+        xhr.send(file);
+      }).catch(async (err) => {
+        if (retries > 0) {
+          // Silent retry with exponential backoff
+          const waitTime = Math.min(1000 * Math.pow(2, 3 - retries), 8000);
+          await new Promise(resolve => setTimeout(resolve, waitTime));
+          return uploadWithRetry(retries - 1);
+        }
+        throw err;
+      });
+    };
+
+    // Execute upload with retry
+    await uploadWithRetry();
+
+    // Success
+    toast.success(`${file.name} uploaded successfully!`);
+    return s3Url;
+
+  } catch (error) {
+    console.error("Upload error:", error);
+    
+    // Only show error after all retries
+    toast.error("Network Failed");
+    throw error;
+    
+  } finally {
+    setUploadingStatus((prev) => ({ ...prev, [documentKey]: false }));
+  }
+};
+  
 
   // Add this helper function near the top of your component
   const capitalizeFirstLetterOnly = (text) => {
@@ -1867,7 +1975,7 @@ const QuotationForm1 = () => {
                   onChange={handleVideoChange}
                 />
 
-                <div className="doc-upload-row">
+                <div className="doc-upload-row dcsd">
                   <button
                     ref={verificationVideoRef}
                     type="button"

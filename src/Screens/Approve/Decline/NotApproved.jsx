@@ -13,6 +13,7 @@ import Loader from "../../../Component/Loader";
 import NoData from "../../../../Images/NoData.png";
 import userImage from "../../../../Images/userImage.jpg";
 import "./Approvedlist.css";
+import { IoArrowBack } from "react-icons/io5";
 
 export const NotApprovedListComponent = () => {
   const navigate = useNavigate();
@@ -217,11 +218,15 @@ export const NotApprovedListComponent = () => {
                           e.stopPropagation();
                           handleDelete(user.id);
                         }}
-                         disabled={deletingId === user.id}
+                        disabled={deletingId === user.id}
                       >
-                           {deletingId === user.id ? ( // ← ADD THIS CONDITION
+                        {deletingId === user.id ? ( // ← ADD THIS CONDITION
                           <>
-                            <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            <span
+                              className="spinner-border spinner-border-sm me-1"
+                              role="status"
+                              aria-hidden="true"
+                            ></span>
                             Deleting...
                           </>
                         ) : (
@@ -356,8 +361,17 @@ export const NotApprovedListComponent = () => {
         </div>
       </div>
 
-      <div className="mb-3">
+      <div className="mb-3 d-flex align-items-center justify-content-between">
+        <button
+          onClick={() => navigate(-1)}
+          className="btn btn-link p-0 text-black text-decoration-none d-flex align-items-center justify-content-center"
+          style={{ width: "32px", height: "32px" }}
+        >
+          <IoArrowBack size={20} />
+        </button>
+        <div>
         <strong>Total: </strong> {Total}
+        </div>
       </div>
 
       {renderContent()}

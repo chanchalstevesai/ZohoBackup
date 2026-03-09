@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
+import { IoArrowBack } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
@@ -12,17 +13,13 @@ import NoData from "../../../Images/NoData.png";
 import userImage from "../../../Images/userImage.jpg";
 
 export const RecordTouch = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const dispatch = useDispatch();
-
   const { loading, error } = useSelector((state) => state.ApprovedSlice);
-
   const [isAnimated, setIsAnimated] = useState(false);
-
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [users, setUsers] = useState([]);
-
   const [search, setSearch] = useState("");
   const [selectedCountry, setSelectedCountry] = useState("");
   const [selectedState, setSelectedState] = useState("");
@@ -31,6 +28,7 @@ export const RecordTouch = () => {
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
+  const navigate = useNavigate();
 
   const [total, setTotal] = useState("");
 
@@ -245,9 +243,13 @@ export const RecordTouch = () => {
                         }}
                         disabled={deletingId === user.id}
                       >
-                        {deletingId === user.id ? ( // ← ADD THIS CONDITION
+                        {deletingId === user.id ? (
                           <>
-                            <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            <span
+                              className="spinner-border spinner-border-sm me-1"
+                              role="status"
+                              aria-hidden="true"
+                            ></span>
                             Deleting...
                           </>
                         ) : (
@@ -369,8 +371,18 @@ export const RecordTouch = () => {
         </div>
       </div>
 
-      <div className="mb-3">
-        <strong>Total: </strong> {total}
+      <div className="mb-3 d-flex align-items-center justify-content-between">
+          <button
+            onClick={() => navigate(-1)}
+            className="btn btn-link p-0 text-black text-decoration-none d-flex align-items-center justify-content-center"
+            style={{ width: "32px", height: "32px" }}
+          >
+            <IoArrowBack size={20} />
+          </button>
+        
+        <div>
+          <strong>Total: </strong> {total}
+        </div>
       </div>
 
       {renderContent()}

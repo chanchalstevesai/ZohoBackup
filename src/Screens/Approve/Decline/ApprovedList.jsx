@@ -14,6 +14,7 @@ import Loader from "../../../Component/Loader";
 import NoData from "../../../../Images/NoData.png";
 import userImage from "../../../../Images/userImage.jpg";
 import "./Approvedlist.css";
+import { IoArrowBack } from "react-icons/io5";
 
 export const ApprovedListComponent = () => {
   const dispatch = useDispatch();
@@ -398,8 +399,17 @@ export const ApprovedListComponent = () => {
         </div>
       </div>
 
-      <div className="mb-3">
+      <div className="mb-3 d-flex align-items-center justify-content-between">
+         <button
+            onClick={() => navigate(-1)}
+            className="btn btn-link p-0 text-black text-decoration-none d-flex align-items-center justify-content-center"
+            style={{ width: "32px", height: "32px" }}
+          >
+            <IoArrowBack size={20} />
+          </button>
+          <div>
         <strong>Total: </strong> {total}
+        </div>
       </div>
 
       {renderContent()}

@@ -13,6 +13,7 @@ import PassportUploadForm from "../../PassportForm";
 import { useDashboard } from "../../Context/DashboardContext";
 import { DeleteUserApi } from "../../Networking/APIs/ApprovedApi";
 import CallAction from "../UserDetail/CallAction";
+import { IoArrowBack } from "react-icons/io5";
 
 export const RecordTouchView = () => {
   const { userId } = useParams();
@@ -216,47 +217,45 @@ export const RecordTouchView = () => {
     setShowModal(true);
   };
 
+  const handleConfirmApprove = async (id) => {
+    setIsApproving(true);
+    try {
+      const res = await dispatch(
+        ApprovedSubmitApi({
+          status: "approved",
+          id,
+          date: new Date()?.toISOString(),
+        }),
+      ).unwrap();
 
-const handleConfirmApprove = async (id) => {
-  setIsApproving(true);
-  try {
-    const res = await dispatch(
-      ApprovedSubmitApi({
-        status: "approved",
-        id,
-        date: new Date()?.toISOString(),
-      }),
-    ).unwrap();
-    
-    // Close the modal first
-    handleCloseModal();
-    
-    if (res.msg === "Data inserted in Zoho CRM with file(s)") {
-      toast.success("User approved successfully!");
-      dispatch(GetuserList());
-    } else {
-      toast.info(res.msg || "Approval process returned a notice.");
+      // Close the modal first
+      handleCloseModal();
+
+      if (res.msg === "Data inserted in Zoho CRM with file(s)") {
+        toast.success("User approved successfully!");
+        dispatch(GetuserList());
+      } else {
+        toast.info(res.msg || "Approval process returned a notice.");
+      }
+
+      // Redirect to ApprovedList page
+      navigate("/ApprovedList");
+    } catch (error) {
+      console.error("Approval failed:", error);
+      const errorMessage = error?.details
+        ? "Zoho Access token Expired"
+        : "An error occurred during approval.";
+      toast.error(errorMessage);
+      handleCloseModal();
+    } finally {
+      setIsApproving(false);
     }
-    
-    // Redirect to ApprovedList page
-    navigate("/ApprovedList");
-    
-  } catch (error) {
-    console.error("Approval failed:", error);
-    const errorMessage = error?.details
-      ? "Zoho Access token Expired"
-      : "An error occurred during approval.";
-    toast.error(errorMessage);
-    handleCloseModal();
-  } finally {
-    setIsApproving(false);
-  }
-};
+  };
 
   const handleCloseModal = () => {
-  setShowModal(false);
-  setApproved(false); // Reset approved state
-};
+    setShowModal(false);
+    setApproved(false); // Reset approved state
+  };
 
   const handleDecline = async (id) => {
     setDeclined(true);
@@ -314,7 +313,15 @@ const handleConfirmApprove = async (id) => {
           fontSize: "16px",
         }}
       >
+
         <div className="container-fluid">
+                  <button
+          onClick={() => navigate(-1)}
+          className="btn btn-link p-0 text-black text-decoration-none d-flex align-items-center justify-content-center"
+          style={{ width: "32px", height: "32px" }}
+        >
+          <IoArrowBack size={20} />
+        </button>
           <div className="row g-4">
             <div className="col-md-8 ">
               {userData ? (

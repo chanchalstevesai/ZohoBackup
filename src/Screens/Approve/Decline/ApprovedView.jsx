@@ -1,6 +1,6 @@
 import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
-import { useLocation, useNavigationType } from "react-router-dom";
+import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import Loader from "../../../Component/Loader";
 import {
   GetuserDetail,
@@ -12,14 +12,13 @@ import CallAction from "../../UserDetail/CallAction";
 import { deletebadge } from "../../../Networking/APIs/deletebadge";
 import { toast } from "react-toastify";
 import { useParams } from "react-router-dom";
+import { IoArrowBack } from "react-icons/io5";
 
 export const ApprovedView = () => {
   const { id } = useParams();
-  //console.log(id, "id");
-
   const dispatch = useDispatch();
   const { userData } = useSelector((state) => state.userListSlice);
-
+  const navigate = useNavigate();
   const [showBadgeModal, setShowBadgeModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [show, setShow] = useState(false);
@@ -263,6 +262,13 @@ export const ApprovedView = () => {
           }}
         >
           <div className="row justify-content-center">
+            <button
+              onClick={() => navigate(-1)}
+              className="btn btn-link p-0 text-black text-decoration-none d-flex align-items-center justify-content-center"
+              style={{ width: "32px", height: "32px" }}
+            >
+              <IoArrowBack size={20} />
+            </button>
             <div
               className="col-12 col-lg-8 mb-4"
               style={{ borderRadius: "12px", position: "relative" }}
@@ -326,12 +332,12 @@ export const ApprovedView = () => {
                 </div>
               </div>
 
-              {!badgeId && (
+              {/* {!badgeId && (
                 <div className="card-body text-muted small">
                   This guard don't have a <strong>Badge ID</strong> yet. Click
                   the <strong>Create Badge ID</strong> button to generate one.
                 </div>
-              )}
+              )} */}
 
               <div
                 className="p-4"
@@ -799,12 +805,12 @@ export const ApprovedView = () => {
                       <div className="flex items-center text-sm break-all">
                         <i className="bi bi-file-earmark-text mr-2"></i>
                         {/* {getFileName(userData?.resume) || "No resume uploaded"} */}
-                            {getFileName(userData?.resume)
-                            ? getFileName(userData?.resume).length > 10
-                              ? getFileName(userData?.resume).substring(0, 10) +
-                                "..."
-                              : getFileName(userData?.resume)
-                            : "No resume uploaded"}
+                        {getFileName(userData?.resume)
+                          ? getFileName(userData?.resume).length > 10
+                            ? getFileName(userData?.resume).substring(0, 10) +
+                              "..."
+                            : getFileName(userData?.resume)
+                          : "No resume uploaded"}
                       </div>
 
                       {/* Preview Button */}

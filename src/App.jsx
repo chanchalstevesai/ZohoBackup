@@ -15,7 +15,7 @@ import { UserDetailView } from "./Screens/UserDetail/UserDetailView";
 import { ResetPassword } from "./Screens/Login/ResetPassword";
 import { ApprovedListComponent } from "./Screens/Approve/Decline/ApprovedList";
 import { NotApprovedListComponent } from "./Screens/Approve/Decline/NotApproved";
-import { ApprovedView } from "./Screens/Approve/Decline/ApprovedView";
+// import { ApprovedView } from "./Screens/Approve/Decline/ApprovedView";
 import { NotApprovedView } from "./Screens/Approve/Decline/NotApprovedView";
 import PublicRoute from "./Route/PublicRoute";
 import { ToastContainer } from "react-toastify";
@@ -36,6 +36,7 @@ import { GuardShiftWork } from "./Screens/GuardSwiftWork/guardSwiftWork";
 import { GuardSwiftWorkList } from "./Screens/GuardSwiftWork/guardSwiftView";
 import { UpdateGuardShiftWork } from "./Screens/GuardSwiftWork/guardSwiftUpdate";
 import AutoAssignment from "./Screens/AutoAssignment/AutoAssignment";
+import {ApprovedView} from "./pages/ApprovedView";
 
 const App = () => {
   return (
